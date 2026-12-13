@@ -1,0 +1,2631 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Транспорт Конотопа</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Nunito+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue-dark: #0a2040;
+    --blue-mid: #154a8a;
+    --blue-light: #1e6fd4;
+    --blue-accent: #2e9bff;
+    --yellow: #f5c300;
+    --yellow-dark: #c9a100;
+    --white: #ffffff;
+    --gray-100: #f4f6fa;
+    --gray-200: #e0e6f0;
+    --gray-400: #8a9ab8;
+    --gray-700: #3a4a62;
+    --text: #0d1b30;
+    --radius: 12px;
+    --shadow: 0 4px 24px rgba(10,32,64,0.10);
+    --shadow-card: 0 2px 12px rgba(10,32,64,0.08);
+    --bg-main: #ffffff;
+    --bg-section: #f4f6fa;
+    --card-bg: #ffffff;
+    --card-border: #e0e6f0;
+    --section-text: #3a4a62;
+  }
+
+  [data-theme="dark"] {
+    --white: #1a1f2e;
+    --gray-100: #242938;
+    --gray-200: #2e3650;
+    --gray-400: #6b7a99;
+    --gray-700: #a0aec0;
+    --text: #e2e8f0;
+    --bg-main: #13172a;
+    --bg-section: #1a1f2e;
+    --card-bg: #1f2640;
+    --card-border: #2e3a5c;
+    --section-text: #a0aec0;
+    --shadow-card: 0 2px 12px rgba(0,0,0,0.3);
+  }
+
+  body {
+    background: var(--bg-main);
+    color: var(--text);
+    transition: background 0.3s, color 0.3s;
+  }
+
+  /* Theme toggle */
+  .theme-toggle {
+    width: 44px;
+    height: 24px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 100px;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.3s;
+    flex-shrink: 0;
+  }
+
+  .theme-toggle::after {
+    content: '☀️';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--yellow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    line-height: 20px;
+    text-align: center;
+    transition: transform 0.3s;
+  }
+
+  [data-theme="dark"] .theme-toggle::after {
+    content: '🌙';
+    transform: translateX(20px);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Nunito Sans', sans-serif;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* Dark mode overrides */
+  [data-theme="dark"] #routes,
+  [data-theme="dark"] #contacts,
+  [data-theme="dark"] #info { background: var(--bg-section) !important; }
+  [data-theme="dark"] #schedule,
+  [data-theme="dark"] #info { background: var(--bg-main) !important; }
+  [data-theme="dark"] .route-card,
+  [data-theme="dark"] .contact-block,
+  [data-theme="dark"] .info-card { background: var(--card-bg) !important; border-color: var(--card-border) !important; }
+  [data-theme="dark"] .route-name,
+  [data-theme="dark"] .section-title,
+  [data-theme="dark"] .info-card-title,
+  [data-theme="dark"] .contact-val { color: var(--text) !important; }
+  [data-theme="dark"] .section-sub,
+  [data-theme="dark"] .info-card-text,
+  [data-theme="dark"] .contact-key,
+  [data-theme="dark"] .route-meta { color: var(--gray-400) !important; }
+  [data-theme="dark"] .schedule-table tbody tr { background: var(--card-bg) !important; }
+  [data-theme="dark"] .schedule-table tbody tr:hover { background: var(--gray-200) !important; }
+  [data-theme="dark"] .schedule-table td { color: var(--text) !important; border-color: var(--card-border) !important; }
+  [data-theme="dark"] section { background: var(--bg-section); }
+  [data-theme="dark"] #schedule { background: var(--bg-main) !important; }
+  [data-theme="dark"] footer { background: #0d1020 !important; color: #8a9ab8 !important; }
+  [data-theme="dark"] .footer-brand-name { color: #ffffff !important; }
+
+  /* Рядки JS-таблиць */
+  .tr-even { background: #f4f6fa; }
+  .tr-odd  { background: #ffffff; }
+  .tr-info { background: #e8f0fb; }
+  [data-theme="dark"] .tr-even { background: #242938 !important; }
+  [data-theme="dark"] .tr-odd  { background: #1a1f2e !important; }
+  [data-theme="dark"] .tr-info { background: #1a2540 !important; }
+  [data-theme="dark"] .tr-even td,
+  [data-theme="dark"] .tr-odd td,
+  [data-theme="dark"] .tr-info td { color: #e2e8f0 !important; border-color: #2e3650 !important; }
+  [data-theme="dark"] #priv6-modal > div,
+  [data-theme="dark"] #priv7-modal > div,
+  [data-theme="dark"] #priv10-modal > div,
+  [data-theme="dark"] #priv11-modal > div,
+  [data-theme="dark"] #priv12-modal > div,
+  [data-theme="dark"] #priv17-modal > div { background: #1a1f2e !important; color: #e2e8f0 !important; }
+
+  [data-theme="dark"] #priv6-modal td,
+  [data-theme="dark"] #priv7-modal td,
+  [data-theme="dark"] #priv10-modal td,
+  [data-theme="dark"] #priv11-modal td,
+  [data-theme="dark"] #priv12-modal td,
+  [data-theme="dark"] #priv17-modal td { color: #e2e8f0 !important; border-color: #2e3650 !important; }
+
+  [data-theme="dark"] #priv6-modal div[style*="background:#f4f6fa"],
+  [data-theme="dark"] #priv12-modal div[style*="background:#f4f6fa"] { background: #242938 !important; }
+
+  [data-theme="dark"] #priv7-modal div[style*="background:#fff8e1"],
+  [data-theme="dark"] #priv11-modal div[style*="background:#fff8e1"],
+  [data-theme="dark"] #priv12-modal div[style*="background:#fff8e1"] { background: #2a2000 !important; color: #f5c300 !important; }
+  [data-theme="dark"] #tram1-modal > div,
+  [data-theme="dark"] #tram2-modal > div,
+  [data-theme="dark"] #tram3-modal > div,
+  [data-theme="dark"] #bus1-modal > div,
+  [data-theme="dark"] #bus2-modal > div,
+  [data-theme="dark"] #bus3-modal > div,
+  [data-theme="dark"] #bus4-modal > div,
+  [data-theme="dark"] #bus5-modal > div,
+  [data-theme="dark"] #bus8-modal > div,
+  [data-theme="dark"] #bus14-modal > div,
+  [data-theme="dark"] #bus15-modal > div,
+  [data-theme="dark"] #bus16-modal > div { background: #1a1f2e !important; color: #e2e8f0 !important; }
+
+  [data-theme="dark"] #tram1-modal td,
+  [data-theme="dark"] #tram2-modal td,
+  [data-theme="dark"] #tram3-modal td,
+  [data-theme="dark"] #bus1-modal td,
+  [data-theme="dark"] #bus2-modal td,
+  [data-theme="dark"] #bus3-modal td,
+  [data-theme="dark"] #bus4-modal td,
+  [data-theme="dark"] #bus5-modal td,
+  [data-theme="dark"] #bus8-modal td,
+  [data-theme="dark"] #bus14-modal td,
+  [data-theme="dark"] #bus15-modal td,
+  [data-theme="dark"] #bus16-modal td { color: #e2e8f0 !important; border-color: #2e3650 !important; }
+
+  [data-theme="dark"] #tram1-modal tr[style*="background:#f4f6fa"],
+  [data-theme="dark"] #tram2-modal tr[style*="background:#f4f6fa"],
+  [data-theme="dark"] #tram3-modal tr[style*="background:#f4f6fa"],
+  [data-theme="dark"] #bus1-modal tr[style*="background:#f4f6fa"],
+  [data-theme="dark"] #bus2-modal tr[style*="background:#f4f6fa"],
+  [data-theme="dark"] #bus3-modal tr[style*="background:#f4f6fa"],
+  [data-theme="dark"] #bus4-modal tr[style*="background:#f4f6fa"],
+  [data-theme="dark"] #bus5-modal tr[style*="background:#f4f6fa"],
+  [data-theme="dark"] #bus8-modal tr[style*="background:#f4f6fa"],
+  [data-theme="dark"] #bus14-modal tr[style*="background:#f4f6fa"],
+  [data-theme="dark"] #bus15-modal tr[style*="background:#f4f6fa"],
+  [data-theme="dark"] #bus16-modal tr[style*="background:#f4f6fa"] { background: #242938 !important; }
+
+  [data-theme="dark"] #tram1-modal tr[style*="background:#ffffff"],
+  [data-theme="dark"] #tram2-modal tr[style*="background:#ffffff"],
+  [data-theme="dark"] #tram3-modal tr[style*="background:#ffffff"],
+  [data-theme="dark"] #bus1-modal tr[style*="background:#fff"],
+  [data-theme="dark"] #bus2-modal tr[style*="background:#ffffff"],
+  [data-theme="dark"] #bus3-modal tr[style*="background:#ffffff"],
+  [data-theme="dark"] #bus4-modal tr[style*="background:#fff"],
+  [data-theme="dark"] #bus5-modal tr[style*="background:#fff"],
+  [data-theme="dark"] #bus8-modal tr[style*="background:#ffffff"],
+  [data-theme="dark"] #bus14-modal tr[style*="background:#ffffff"],
+  [data-theme="dark"] #bus15-modal tr[style*="background:#fff"],
+  [data-theme="dark"] #bus16-modal tr[style*="background:#ffffff"] { background: #1a1f2e !important; }
+
+  [data-theme="dark"] #tram1-modal tr[style*="background:#e8f0fb"],
+  [data-theme="dark"] #bus1-modal tr[style*="background:#e8f0fb"],
+  [data-theme="dark"] #bus4-modal tr[style*="background:#e8f0fb"],
+  [data-theme="dark"] #bus5-modal tr[style*="background:#e8f0fb"],
+  [data-theme="dark"] #bus15-modal tr[style*="background:#e8f0fb"] { background: #1a2540 !important; }
+
+  [data-theme="dark"] #priv6-modal div[style*="background:#f4f6fa"],
+  [data-theme="dark"] #priv12-modal div[style*="background:#f4f6fa"],
+  [data-theme="dark"] #priv17-modal div[style*="background:#f4f6fa"],
+  [data-theme="dark"] #tram1-modal div[style*="background:#f4f6fa"],
+  [data-theme="dark"] #tram2-modal div[style*="background:#f4f6fa"],
+  [data-theme="dark"] #bus1-modal div[style*="background:#f4f6fa"] { background: #1a1f2e !important; }
+
+  [data-theme="dark"] #tram1-modal div[style*="font-size:12px"],
+  [data-theme="dark"] #tram2-modal div[style*="font-size:12px"],
+  [data-theme="dark"] #tram3-modal div[style*="font-size:12px"],
+  [data-theme="dark"] #bus1-modal div[style*="font-size:12px"],
+  [data-theme="dark"] #bus4-modal div[style*="font-size:12px"],
+  [data-theme="dark"] #bus5-modal div[style*="font-size:12px"],
+  [data-theme="dark"] #bus15-modal div[style*="font-size:12px"] { color: #a0aec0 !important; }
+
+  [data-theme="dark"] #bus1-modal tr[style*="background:#f4f6fa"] td,
+  [data-theme="dark"] #bus4-modal tr[style*="background:#f4f6fa"] td { color: #e2e8f0 !important; }
+
+  /* Tab buttons in modals */
+  [data-theme="dark"] #tram1-modal button[id^="tab"],
+  [data-theme="dark"] #tram2-modal button[id^="t2tab"],
+  [data-theme="dark"] #bus1-modal button[id^="bus1tab"] { background: none !important; }
+
+  /* Таб-рядки у всіх модалках: скрол на мобілі, ховати scrollbar */
+  @media (max-width: 720px) {
+    #tram1-modal div[style*="overflow-x:auto"],
+    #tram2-modal #tram2-tabs,
+    #bus1-modal div[style*="overflow-x:auto"] {
+      -webkit-overflow-scrolling: touch;
+    }
+    /* Таблиці в модалках — горизонтальний скрол */
+    #tram1-modal table, #tram2-modal table, #tram3-modal table,
+    #bus1-modal table, #bus2-modal table, #bus3-modal table,
+    #bus4-modal table, #bus5-modal table, #bus8-modal table,
+    #bus14-modal table, #bus15-modal table, #bus16-modal table {
+      min-width: 320px;
+    }
+  }
+
+  [data-theme="dark"] #tram1-modal div[style*="background:#f4f6fa"],
+  [data-theme="dark"] #tram2-modal div[style*="background:#f4f6fa"],
+  [data-theme="dark"] #bus1-modal div[style*="background:#f4f6fa"],
+  [data-theme="dark"] #bus4-modal div[style*="background:#f4f6fa"] { background: #242938 !important; }
+
+  [data-theme="dark"] body { background: #13172a !important; }
+  [data-theme="dark"] nav { background: #0a2040 !important; }
+  [data-theme="dark"] .nav-links a { color: #e0e6f0 !important; }
+  [data-theme="dark"] .nav-logo-title { color: #ffffff !important; }
+  [data-theme="dark"] .tag-bus { background: #1a3a6e !important; color: #7eb8ff !important; }
+  [data-theme="dark"] .tag-trolley { background: #0f3028 !important; color: #5dd6a8 !important; }
+  [data-theme="dark"] .tag-tram { background: #3d2000 !important; color: #f5c300 !important; }
+  [data-theme="dark"] .tag-private { background: #2d1f50 !important; color: #c4aaff !important; }
+  [data-theme="dark"] [style*="color:#0a2040"] { color: var(--text) !important; }
+  [data-theme="dark"] [style*="color: #0a2040"] { color: var(--text) !important; }
+  [data-theme="dark"] .hero {
+    background: var(--blue-dark) !important;
+    background-image: radial-gradient(ellipse 60% 60% at 70% 50%, rgba(21,74,138,0.55) 0%, transparent 70%) !important;
+  }
+  [data-theme="dark"] .hero-title { color: #ffffff !important; }
+  [data-theme="dark"] .hero-title em { color: var(--yellow) !important; }
+  [data-theme="dark"] .hero-sub { color: #8a9ab8 !important; }
+  [data-theme="dark"] .hero-badge { color: var(--yellow) !important; background: rgba(245,195,0,0.15) !important; border-color: var(--yellow) !important; }
+  [data-theme="dark"] .btn-outline { color: #ffffff !important; border-color: rgba(255,255,255,0.3) !important; }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: var(--blue-dark);
+    border-bottom: 3px solid var(--yellow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2.5rem;
+    height: 66px;
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+  }
+
+  .nav-logo-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--yellow);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .nav-logo-icon svg {
+    width: 24px;
+    height: 24px;
+    fill: var(--blue-dark);
+  }
+
+  .nav-logo-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+
+  .nav-logo-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--white);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .nav-logo-sub {
+    font-size: 10px;
+    color: var(--yellow);
+    letter-spacing: 0.03em;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--gray-200);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--yellow); }
+
+  .nav-cta {
+    background: var(--yellow);
+    color: var(--blue-dark);
+    font-weight: 700;
+    font-size: 12px;
+    padding: 8px 18px;
+    border-radius: 6px;
+    text-decoration: none;
+    letter-spacing: 0.03em;
+    transition: background 0.2s;
+  }
+
+  .nav-cta:hover { background: var(--yellow-dark); color: var(--white); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    background: var(--blue-dark);
+    background-image:
+      radial-gradient(ellipse 60% 60% at 70% 50%, rgba(21,74,138,0.55) 0%, transparent 70%),
+      url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='1' cy='1' r='1' fill='rgba(255,255,255,0.04)'/%3E%3C/svg%3E");
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 100px 2.5rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(245,195,0,0.15);
+    border: 1px solid var(--yellow);
+    color: var(--yellow);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 100px;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-badge span { width: 6px; height: 6px; background: var(--yellow); border-radius: 50%; display: inline-block; }
+
+  .hero-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.6rem);
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1.15;
+    max-width: 700px;
+    margin-bottom: 1rem;
+  }
+
+  .hero-title em {
+    font-style: normal;
+    color: var(--yellow);
+  }
+
+  .hero-sub {
+    font-size: clamp(0.95rem, 2vw, 1.15rem);
+    color: var(--gray-400);
+    max-width: 520px;
+    margin-bottom: 2.5rem;
+    line-height: 1.7;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: var(--yellow);
+    color: var(--blue-dark);
+    font-weight: 700;
+    font-size: 14px;
+    padding: 14px 28px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary:hover { background: var(--yellow-dark); transform: translateY(-1px); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--white);
+    font-weight: 600;
+    font-size: 14px;
+    padding: 14px 28px;
+    border-radius: 8px;
+    border: 1.5px solid rgba(255,255,255,0.3);
+    text-decoration: none;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-outline:hover { border-color: var(--white); background: rgba(255,255,255,0.08); }
+
+  .hero-decoration {
+    position: absolute;
+    right: 4%;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.07;
+  }
+
+  .hero-stats {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 2.5rem;
+    display: flex;
+    gap: 2.5rem;
+  }
+
+  .hero-stat { text-align: left; }
+
+  .hero-stat-num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--yellow);
+  }
+
+  .hero-stat-label {
+    font-size: 11px;
+    color: var(--gray-400);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* SECTION COMMON */
+  section { padding: 5rem 2.5rem; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--blue-light);
+    margin-bottom: 0.6rem;
+  }
+
+  .section-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    font-weight: 700;
+    color: var(--blue-dark);
+    line-height: 1.25;
+    margin-bottom: 0.6rem;
+  }
+
+  .section-sub {
+    color: var(--gray-700);
+    font-size: 1rem;
+    max-width: 560px;
+    margin-bottom: 2.8rem;
+    line-height: 1.7;
+  }
+
+  /* ROUTES */
+  #routes { background: var(--gray-100); }
+
+  .routes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+
+  .route-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+    padding: 1.4rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    border: 1.5px solid var(--gray-200);
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .route-card:hover {
+    border-color: var(--blue-light);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(21,74,138,0.12);
+  }
+
+  .route-num {
+    width: 40px;
+    height: 40px;
+    background: var(--blue-dark);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--yellow);
+  }
+
+  .route-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--blue-dark);
+    line-height: 1.35;
+  }
+
+  .route-meta {
+    font-size: 12px;
+    color: var(--gray-400);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .tag-bus { background: #e6f1fb; color: #185fa5; }
+  .tag-trolley { background: #e1f5ee; color: #0f6e56; }
+  .tag-tram { background: #faeeda; color: #854f0b; }
+  .tag-private { background: #ede8f7; color: #5a3e8a; }
+
+  /* SCHEDULE */
+  #schedule { background: var(--white); }
+
+  .schedule-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 14px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+  }
+
+  .schedule-table thead tr { background: var(--blue-dark); }
+
+  .schedule-table th {
+    padding: 13px 16px;
+    text-align: left;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--yellow);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .schedule-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--gray-200);
+    color: var(--gray-700);
+  }
+
+  .schedule-table tbody tr:last-child td { border-bottom: none; }
+
+  .schedule-table tbody tr { background: var(--white); transition: background 0.15s; }
+
+  .schedule-table tbody tr:hover { background: var(--gray-100); }
+
+  .schedule-table td:first-child { font-weight: 700; color: var(--blue-dark); }
+
+  /* CONTACTS */
+  #contacts { background: var(--gray-100); }
+
+  .contacts-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  @media (max-width: 720px) {
+    /* NAV */
+    nav { padding: 0 1rem; height: 56px; }
+    .nav-links { display: none; }
+    .nav-logo-title { font-size: 9.5px; }
+    .nav-logo-sub { font-size: 9px; }
+    .nav-cta { display: none; }
+    .theme-toggle { width: 38px; height: 22px; margin-left: 6px; }
+    .theme-toggle::after { width: 18px; height: 18px; font-size: 10px; line-height: 18px; }
+    [data-theme="dark"] .theme-toggle::after { transform: translateX(16px); }
+
+    /* HERO — компактный, без лишнего воздуха */
+    .hero {
+      padding: 72px 1.2rem 2rem;
+      min-height: auto;
+      align-items: flex-start;
+    }
+    .hero-badge { font-size: 9px; padding: 5px 10px; margin-bottom: 1rem; }
+    .hero-title { font-size: 1.75rem; line-height: 1.2; margin-bottom: 0.7rem; }
+    .hero-sub { font-size: 0.875rem; margin-bottom: 1.5rem; line-height: 1.6; }
+    .hero-actions { flex-direction: column; gap: 0.6rem; }
+    .btn-primary, .btn-outline { width: 100%; justify-content: center; padding: 13px 20px; font-size: 13px; }
+    .hero-decoration { display: none; }
+    .hero-stats { position: static; margin-top: 2rem; gap: 1.5rem; flex-wrap: wrap; }
+    .hero-stat-num { font-size: 1.4rem; }
+    .hero-stat-label { font-size: 10px; }
+
+    /* SECTIONS — менше відступів */
+    section { padding: 2.2rem 1rem; }
+    .section-label { font-size: 10px; margin-bottom: 0.4rem; }
+    .section-title { font-size: 1.3rem; margin-bottom: 0.4rem; }
+    .section-sub { font-size: 0.85rem; margin-bottom: 1.5rem; line-height: 1.6; }
+
+    /* ROUTES — один стовпець, горизонтальні картки */
+    .routes-grid { grid-template-columns: 1fr; gap: 0.55rem; }
+    .route-card {
+      padding: 0.85rem 1rem;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.9rem;
+      border-radius: 10px;
+      flex-wrap: nowrap;
+    }
+    .route-num { width: 40px; height: 40px; font-size: 14px; border-radius: 8px; flex-shrink: 0; }
+    .route-name { font-size: 13px; line-height: 1.3; flex: 1; }
+    .tag { font-size: 10px; padding: 2px 7px; }
+    /* На мобіле: тег і стрілка — в рядок, компактно */
+    .route-card .tag { align-self: flex-start; }
+
+    /* INFO CARDS */
+    .info-cards { grid-template-columns: 1fr; gap: 0.7rem; }
+    .info-card { padding: 1.2rem; border-radius: 10px; }
+    .info-card-title { font-size: 15px; }
+
+    /* CONTACTS */
+    .contacts-layout { grid-template-columns: 1fr; gap: 0.8rem; }
+    .contact-block { padding: 1.2rem; border-radius: 10px; }
+    .contact-val { font-size: 14px; }
+
+    /* MODALS — по центру, як на ПК */
+    #tram1-modal > div, #tram2-modal > div, #tram3-modal > div,
+    #bus1-modal > div, #bus2-modal > div, #bus3-modal > div,
+    #bus4-modal > div, #bus5-modal > div, #bus8-modal > div,
+    #bus14-modal > div, #bus15-modal > div, #bus16-modal > div,
+    #priv6-modal > div, #priv7-modal > div, #priv10-modal > div,
+    #priv11-modal > div, #priv12-modal > div, #priv17-modal > div,
+    #contact-modal > div {
+      max-width: 96vw !important;
+      width: 100% !important;
+      max-height: 88vh !important;
+      border-radius: 16px !important;
+    }
+
+    /* Заголовки всередині модальних вікон */
+    #tram1-modal div[style*="font-size:13px"],
+    #bus1-modal div[style*="font-size:13px"] { font-size: 12px !important; }
+
+    /* FARE TABLE */
+    [style*="grid-template-columns: 1fr 1.4fr 1.4fr"] { grid-template-columns: 1fr !important; }
+
+    /* FOOTER */
+    footer { padding: 1.5rem 1rem !important; }
+    footer > div { flex-direction: column !important; gap: 0.6rem !important; text-align: center; align-items: center !important; }
+
+    /* МОБИЛЬНЫЙ НАВ */
+    #mobile-nav { display: flex !important; }
+    body { padding-bottom: 70px; }
+  }
+
+  @media (max-width: 720px) {
+    /* Горизонтальна картка: номер + текстовий блок */
+    .route-card .route-meta { display: none; }
+    .route-card .tag { display: none; }
+    /* Стрілка «Розклад →» — справа */
+    .route-card > div[style*="margin-top:6px"] {
+      margin-top: 0 !important;
+      margin-left: auto !important;
+      flex-shrink: 0 !important;
+      color: var(--gray-400) !important;
+      font-size: 10px !important;
+    }
+    /* Назва маршруту займає вільне місце */
+    .route-card .route-name { flex: 1; min-width: 0; }
+  }
+
+  .contact-block {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 2rem;
+    box-shadow: var(--shadow-card);
+    border: 1.5px solid var(--gray-200);
+  }
+
+  .contact-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--gray-200);
+  }
+
+  .contact-row:last-child { border-bottom: none; }
+
+  .contact-icon {
+    width: 38px;
+    height: 38px;
+    background: var(--blue-dark);
+    border-radius: 8px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .contact-icon svg { width: 18px; height: 18px; fill: var(--yellow); }
+
+  .contact-key {
+    font-size: 11px;
+    color: var(--gray-400);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 3px;
+  }
+
+  .contact-val {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--blue-dark);
+  }
+
+  .contact-val a { color: var(--blue-light); text-decoration: none; }
+  .contact-val a:hover { text-decoration: underline; }
+
+  /* INFO CARDS */
+  .info-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.2rem;
+    margin-top: 1rem;
+  }
+
+  .info-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 1.6rem;
+    box-shadow: var(--shadow-card);
+    border-left: 4px solid var(--blue-light);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .info-card-title { font-weight: 700; font-size: 15px; color: var(--blue-dark); }
+  .info-card-text { font-size: 13px; color: var(--gray-700); line-height: 1.6; }
+
+  /* FOOTER */
+  footer {
+    background: var(--blue-dark);
+    color: var(--gray-400);
+    padding: 3rem 2.5rem 2rem;
+    border-top: 3px solid var(--yellow);
+  }
+
+  .footer-inner {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 3rem;
+    margin-bottom: 2.5rem;
+  }
+
+  @media (max-width: 720px) {
+    .footer-inner { grid-template-columns: 1fr; gap: 1.5rem; }
+  }
+
+  .footer-brand-name {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--white);
+    margin-bottom: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .footer-brand-desc { font-size: 13px; line-height: 1.7; }
+
+  .footer-col-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--yellow);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+
+  .footer-links a {
+    color: var(--gray-400);
+    text-decoration: none;
+    font-size: 13px;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--yellow); }
+
+  .footer-divider { border: none; border-top: 1px solid rgba(255,255,255,0.08); margin-bottom: 1.5rem; }
+
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 12px;
+  }
+
+  .ua-flag { display: inline-flex; gap: 2px; align-items: center; }
+  .ua-flag span { width: 14px; height: 8px; display: inline-block; }
+  .ua-blue { background: #005bbb; border-radius: 1px 0 0 1px; }
+  .ua-yellow { background: #ffd500; border-radius: 0 1px 1px 0; }
+
+  /* Announcement bar */
+  .announcement {
+    background: #1a3a6e;
+    border-left: 4px solid var(--yellow);
+    padding: 0.9rem 2.5rem;
+    font-size: 13px;
+    color: var(--gray-200);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .announcement strong { color: var(--yellow); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-text">
+      <span class="nav-logo-title">Транспорт Конотопа</span>
+    </div>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="#routes">Комунальний транспорт</a></li>
+    <li><a href="#private">Приватний транспорт</a></li>
+    <li><a href="#info">Інформація</a></li>
+  </ul>
+
+  <button class="theme-toggle" onclick="toggleTheme()" title="Змінити тему"></button>
+</nav>
+
+<!-- CONTACT MODAL -->
+<div id="contact-modal" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(10,32,64,0.65); align-items:center; justify-content:center; padding:1rem;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#fff; border-radius:16px; padding:2rem 2.2rem; max-width:380px; width:100%; box-shadow:0 12px 48px rgba(10,32,64,0.25); position:relative;">
+    <button onclick="document.getElementById('contact-modal').style.display='none'" style="position:absolute; top:14px; right:14px; background:none; border:none; cursor:pointer; font-size:20px; color:#8a9ab8; line-height:1;">✕</button>
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:1.4rem;">
+      <div style="width:42px; height:42px; background:#0a2040; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+        <span style="font-size:20px;">📞</span>
+      </div>
+      <div>
+        <div style="font-family:'Unbounded',sans-serif; font-size:13px; font-weight:800; color:#0a2040;">Контакти</div>
+        <div style="font-size:11px; color:#8a9ab8;">КП «Конотопське транспортне управління»</div>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:0;">
+      <div style="padding:0.85rem 0; border-bottom:1px solid #e0e6f0;">
+        <div style="font-size:10px; text-transform:uppercase; letter-spacing:0.08em; color:#8a9ab8; margin-bottom:4px;">Диспетчерська служба</div>
+        <a href="tel:+380989301169" style="font-size:16px; font-weight:700; color:#0a2040; text-decoration:none; display:flex; align-items:center; gap:8px;">
+          <span style="color:#f5c300;">📞</span> +380 (98) 930 11 69
+        </a>
+      </div>
+      <div style="padding:0.85rem 0; border-bottom:1px solid #e0e6f0;">
+        <div style="font-size:10px; text-transform:uppercase; letter-spacing:0.08em; color:#8a9ab8; margin-bottom:4px;">Гаряча лінія</div>
+        <a href="tel:+380674760707" style="font-size:16px; font-weight:700; color:#0a2040; text-decoration:none; display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+          <span style="color:#f5c300;">📞</span> +380 (67) 476 07 07
+        </a>
+        <a href="tel:+380968406612" style="font-size:16px; font-weight:700; color:#0a2040; text-decoration:none; display:flex; align-items:center; gap:8px;">
+          <span style="color:#f5c300;">📞</span> +380 (96) 840 66 12
+        </a>
+      </div>
+      <div style="padding:0.85rem 0;">
+        <div style="font-size:10px; text-transform:uppercase; letter-spacing:0.08em; color:#8a9ab8; margin-bottom:4px;">Email</div>
+        <a href="mailto:tramkon@ukr.net" style="font-size:15px; font-weight:600; color:#1e6fd4; text-decoration:none; display:flex; align-items:center; gap:8px;">
+          <span>✉️</span> tramkon@ukr.net
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ANNOUNCEMENT -->
+<!-- HERO -->
+<section class="hero" id="hero">
+  <h1 class="hero-title">
+    <em>Транспорт</em><br>Конотопа
+  </h1>
+
+  <p class="hero-sub">
+    Надійний громадський транспорт для жителів Конотопа. Автобуси та трамваї за зручним розкладом — щодня для вас.
+  </p>
+
+  <div class="hero-actions">
+    <a href="#routes" class="btn-primary">Переглянути маршрути →</a>
+  </div>
+
+
+
+
+</section>
+
+<!-- ROUTES -->
+<section id="routes">
+  <div class="section-label">Маршрутна мережа</div>
+  <h2 class="section-title">Маршрути міста</h2>
+  <p class="section-sub">Трамваї та автобуси охоплюють усі основні райони Конотопа та приміські напрямки.</p>
+
+  <div style="margin-bottom:1rem;">
+    <div style="font-family:'Unbounded',sans-serif; font-size:11px; font-weight:700; color:#854f0b; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:0.8rem; display:flex; align-items:center; gap:8px;">
+      <span style="display:inline-block; width:28px; height:2px; background:#854f0b; border-radius:2px;"></span>Трамвай
+    </div>
+    <div class="routes-grid">
+      <div class="route-card" onclick="document.getElementById('tram1-modal').style.display='flex'" style="cursor:pointer; position:relative;">
+        <div class="route-num" style="background:#854f0b;">1</div>
+        <div class="route-name">вул. Деповська — Загребелля</div>
+        <span class="tag tag-tram">🚃 Трамвай</span>
+        <div style="margin-top:6px; font-size:11px; color:#854f0b; font-weight:600; display:flex; align-items:center; gap:4px;">📋 Розклад руху →</div>
+      </div>
+
+<!-- TRAM 1 SCHEDULE MODAL -->
+<div id="tram1-modal" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(10,32,64,0.7); align-items:center; justify-content:center; padding:1rem;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#fff; border-radius:16px; max-width:780px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 12px 48px rgba(10,32,64,0.3);">
+    <!-- Header -->
+    <div style="background:#0a2040; padding:1.2rem 1.6rem; border-radius:16px 16px 0 0; position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div style="font-family:'Unbounded',sans-serif; font-size:13px; font-weight:800; color:#f5c300; text-transform:uppercase; letter-spacing:0.04em;">Розклад руху трамваїв · Маршрут №1</div>
+        <div style="font-size:12px; color:#8a9ab8; margin-top:2px;">вул. Деповська — Загребелля</div>
+      </div>
+      <button onclick="document.getElementById('tram1-modal').style.display='none'" style="background:rgba(255,255,255,0.1); border:none; cursor:pointer; color:#fff; font-size:18px; width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">✕</button>
+    </div>
+
+    <!-- Tabs -->
+    <div style="display:flex; border-bottom:2px solid var(--gray-200); background:var(--gray-100); padding:0 0.6rem; gap:0; overflow-x:auto; scrollbar-width:none;">
+      <button onclick="showVypusk(1)" id="tab1" style="padding:10px 12px; border:none; background:none; cursor:pointer; font-family:'Unbounded',sans-serif; font-size:11px; font-weight:700; color:#854f0b; border-bottom:3px solid #854f0b; margin-bottom:-2px; letter-spacing:0.02em; white-space:nowrap; flex-shrink:0;">Випуск №1</button>
+      <button onclick="showVypusk(2)" id="tab2" style="padding:10px 12px; border:none; background:none; cursor:pointer; font-family:'Unbounded',sans-serif; font-size:11px; font-weight:700; color:#8a9ab8; border-bottom:3px solid transparent; margin-bottom:-2px; letter-spacing:0.02em; white-space:nowrap; flex-shrink:0;">Випуск №2</button>
+      <button onclick="showVypusk(3)" id="tab3" style="padding:10px 12px; border:none; background:none; cursor:pointer; font-family:'Unbounded',sans-serif; font-size:11px; font-weight:700; color:#8a9ab8; border-bottom:3px solid transparent; margin-bottom:-2px; letter-spacing:0.02em; white-space:nowrap; flex-shrink:0;">Випуск №3</button>
+      <button onclick="showVypusk(4)" id="tab4" style="padding:10px 12px; border:none; background:none; cursor:pointer; font-family:'Unbounded',sans-serif; font-size:11px; font-weight:700; color:#8a9ab8; border-bottom:3px solid transparent; margin-bottom:-2px; letter-spacing:0.02em; white-space:nowrap; flex-shrink:0;">Випуск №4</button>
+    </div>
+
+    <div style="padding:1.4rem 1.6rem;">
+
+      <!-- Vypusk 1 -->
+      <div id="vypusk1">
+        <div style="display:flex; gap:2rem; margin-bottom:1rem; font-size:12px; color:#3a4a62;">
+          <span>Випуск №1 &nbsp;·&nbsp; <strong>Виїзд 6:30</strong></span>
+          <span><strong>Заїзд 19:00</strong> &nbsp;·&nbsp; <strong>Пересміна 13:20</strong></span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse; font-size:12px;">
+            <thead>
+              <tr style="background:#0a2040;">
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600; letter-spacing:0.03em;">Залізничний вокзал</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Пл. Миру</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Пл. Ринок</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Набережна</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Загребелля</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600; border-left:2px solid #f5c300;">Набережна</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Пл. Ринок</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Пл. Миру</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Залізничний вокзал</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Вул. Деповська</th>
+              </tr>
+            </thead>
+            <tbody id="t1body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Vypusk 2 -->
+      <div id="vypusk2" style="display:none;">
+        <div style="margin-bottom:1rem; font-size:12px; color:#3a4a62;"><strong>Випуск №2</strong></div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse; font-size:12px;">
+            <thead>
+              <tr style="background:#0a2040;">
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Залізничний вокзал</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Пл. Миру</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Пл. Ринок</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Набережна</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Загребелля</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600; border-left:2px solid #f5c300;">Набережна</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Пл. Ринок</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Пл. Миру</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Залізничний вокзал</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Вул. Деповська</th>
+              </tr>
+            </thead>
+            <tbody id="t2body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Vypusk 3 -->
+      <div id="vypusk3" style="display:none;">
+        <div style="display:flex; gap:2rem; margin-bottom:1rem; font-size:12px; color:#3a4a62;">
+          <span>Випуск №3 &nbsp;·&nbsp; <strong>Виїзд 6:00</strong></span>
+          <span><strong>Заїзд 19:40</strong> &nbsp;·&nbsp; <strong>Пересміна 12:50</strong></span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse; font-size:12px;">
+            <thead>
+              <tr style="background:#0a2040;">
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Залізничний вокзал</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Пл. Миру</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Пл. Ринок</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Набережна</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Загребелля</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600; border-left:2px solid #f5c300;">Набережна</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Пл. Ринок</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Пл. Миру</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Залізничний вокзал</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Вул. Деповська</th>
+              </tr>
+            </thead>
+            <tbody id="t3body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Vypusk 4 -->
+      <div id="vypusk4" style="display:none;">
+        <div style="margin-bottom:1rem; font-size:12px; color:#3a4a62;"><strong>Випуск №4</strong></div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse; font-size:12px;">
+            <thead>
+              <tr style="background:#0a2040;">
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Залізничний вокзал</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Пл. Миру</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Пл. Ринок</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Набережна</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Загребелля</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600; border-left:2px solid #f5c300;">Набережна</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Пл. Ринок</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Пл. Миру</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Залізничний вокзал</th>
+                <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Вул. Деповська</th>
+              </tr>
+            </thead>
+            <tbody id="t4body"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const scheduleData = {
+  1: [
+    ["","","","","","","","","6:40","6:45"],
+    ["6:50","7:00","7:10","7:15","7:30","7:35","7:40","7:50","8:00","8:05"],
+    ["8:10","8:20","8:30","8:35","8:50","8:55","9:00","9:10","9:20","9:25"],
+    ["9:30","9:40","9:50","9:55","10:10","10:15","10:20","10:30","10:40","10:45"],
+    ["10:50","11:00","11:10","11:15","11:30","11:35","11:40","11:50","12:00","12:05"],
+    ["12:10","12:20","12:30","12:35","12:50","12:55","13:00","13:10","13:20","13:25"],
+    ["13:30","13:40","13:50","13:55","14:10","14:15","14:20","14:30","14:40","14:45"],
+    ["14:50","15:00","15:10","15:15","15:30","15:35","15:40","15:50","16:00","16:05"],
+    ["16:10","16:20","16:30","16:35","16:50","16:55","17:00","17:10","17:20","17:25"],
+    ["17:30","17:40","17:50","17:55","18:10","18:15","18:20","18:30","18:40","18:45"],
+  ],
+  2: [
+    ["","","","","","","","","7:00","7:05"],
+    ["7:10","7:20","7:30","7:35","7:50","7:55","8:00","8:10","8:20","8:25"],
+    ["8:30","8:40","8:50","8:55","9:10","9:15","9:20","9:30","9:40","9:45"],
+    ["9:50","10:00","10:10","10:15","10:30","10:35","10:40","10:50","11:00","11:05"],
+    ["11:10","11:20","11:30","11:35","11:50","11:55","12:00","12:10","12:20","12:25"],
+    ["12:30","12:40","12:50","12:55","13:10","13:15","13:20","13:30","13:40","13:45"],
+    ["13:50","14:00","14:10","14:15","14:30","14:35","14:40","14:50","15:00","15:05"],
+    ["15:10","15:20","15:30","15:35","15:50","15:55","16:00","16:10","16:20","16:25"],
+    ["16:30","16:40","16:50","16:55","17:10","17:15","17:20","17:30","17:40","17:45"],
+    ["17:50","18:00","18:10","18:15","18:30","18:35","18:40","18:50","19:00","19:05"],
+  ],
+  3: [
+    ["6:10","6:20","6:30","6:35","6:50","6:55","7:00","7:10","7:20","7:25"],
+    ["7:30","7:40","7:50","7:55","8:10","8:15","8:20","8:30","8:40","8:45"],
+    ["8:50","9:00","9:10","9:15","9:30","9:35","9:40","9:50","10:00","10:05"],
+    ["10:10","10:20","10:30","10:35","10:50","10:55","11:00","11:10","11:20","11:25"],
+    ["11:30","11:40","11:50","11:55","12:10","12:15","12:20","12:30","12:40","12:45"],
+    ["12:50","13:00","13:10","13:15","13:30","13:35","13:40","13:50","14:00","14:05"],
+    ["14:10","14:20","14:30","14:35","14:50","14:55","15:00","15:10","15:20","15:25"],
+    ["15:30","15:40","15:50","15:55","16:10","16:15","16:20","16:30","16:40","16:45"],
+    ["16:50","17:00","17:10","17:15","17:30","17:35","17:40","17:50","18:00","18:05"],
+    ["18:10","18:20","18:30","18:35","18:50","18:55","19:00","19:10","19:20","19:25"],
+  ],
+  4: [
+    ["6:30","6:40","6:50","6:55","7:10","7:15","7:20","7:30","7:40","7:45"],
+    ["7:50","8:00","8:10","8:15","8:30","8:35","8:40","8:50","9:00","9:05"],
+    ["9:10","9:20","9:30","9:35","9:40","9:55","10:00","10:10","10:20","10:25"],
+    ["10:30","10:40","10:50","10:55","11:10","11:15","11:20","11:30","11:40","11:45"],
+    ["11:50","12:00","12:10","12:15","12:30","12:35","12:40","12:50","13:00","13:05"],
+    ["13:10","13:20","13:30","13:35","13:50","13:55","14:00","14:10","14:20","14:25"],
+    ["14:30","14:40","14:50","14:55","15:10","15:15","15:20","15:30","15:40","15:45"],
+    ["15:50","16:00","16:10","16:15","16:30","16:35","16:40","16:50","17:00","17:05"],
+    ["17:10","17:20","17:30","17:35","17:50","17:55","18:00","18:10","18:20","18:25"],
+    ["18:30","18:40","18:50","18:55","19:10","19:15","19:20","19:30","19:40","19:45"],
+  ]
+};
+
+function renderTable(num) {
+  const tbody = document.getElementById('t'+num+'body');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  scheduleData[num].forEach((row, i) => {
+    const tr = document.createElement('tr');
+    tr.className = i % 2 === 0 ? 'tr-even' : 'tr-odd';
+    row.forEach((cell, j) => {
+      const td = document.createElement('td');
+      td.textContent = cell;
+      td.style.cssText = 'padding:7px 6px; text-align:center; border-bottom:1px solid #e0e6f0;' + (j===5?'border-left:2px solid #e0e6f0;':'');
+      if (cell === '') td.style.color = '#ccc';
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+function showVypusk(n) {
+  [1,2,3,4].forEach(i => {
+    document.getElementById('vypusk'+i).style.display = i===n ? 'block' : 'none';
+    const tab = document.getElementById('tab'+i);
+    tab.style.color = i===n ? '#854f0b' : '#8a9ab8';
+    tab.style.borderBottomColor = i===n ? '#854f0b' : 'transparent';
+  });
+  renderTable(n);
+}
+
+// Init on first open
+document.getElementById('tram1-modal').addEventListener('click', function init(e) {
+  if (e.target !== this) {
+    [1,2,3,4].forEach(renderTable);
+    this.removeEventListener('click', init);
+  }
+});
+renderTable(1);
+</script>
+      <div class="route-card" onclick="document.getElementById('tram2-modal').style.display='flex'" style="cursor:pointer;">
+        <div class="route-num" style="background:#854f0b;">2</div>
+        <div class="route-name">вул. Симона Петлюри — завод «Мотордеталь»</div>
+        <span class="tag tag-tram">🚃 Трамвай</span>
+        <div style="margin-top:6px; font-size:11px; color:#854f0b; font-weight:600; display:flex; align-items:center; gap:4px;">📋 Розклад руху →</div>
+      </div>
+
+<!-- TRAM 2 SCHEDULE MODAL -->
+<div id="tram2-modal" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(10,32,64,0.7); align-items:center; justify-content:center; padding:1rem;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#fff; border-radius:16px; max-width:780px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 12px 48px rgba(10,32,64,0.3);">
+    <div style="background:#0a2040; padding:1.2rem 1.6rem; border-radius:16px 16px 0 0; position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div style="font-family:'Unbounded',sans-serif; font-size:13px; font-weight:800; color:#f5c300; text-transform:uppercase; letter-spacing:0.04em;">Розклад руху трамваїв · Маршрут №2</div>
+        <div style="font-size:12px; color:#8a9ab8; margin-top:2px;">вул. Симона Петлюри — Завод «Мотордеталь»</div>
+      </div>
+      <button onclick="document.getElementById('tram2-modal').style.display='none'" style="background:rgba(255,255,255,0.1); border:none; cursor:pointer; color:#fff; font-size:18px; width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">✕</button>
+    </div>
+    <div id="tram2-tabs" style="display:flex; border-bottom:2px solid var(--gray-200); background:var(--gray-100); padding:0 0.6rem; gap:0; overflow-x:auto; scrollbar-width:none;">
+      <button onclick="showT2(5)" id="t2tab5" style="padding:10px 12px; border:none; background:none; cursor:pointer; font-family:'Unbounded',sans-serif; font-size:11px; font-weight:700; color:#854f0b; border-bottom:3px solid #854f0b; margin-bottom:-2px; letter-spacing:0.02em; white-space:nowrap; flex-shrink:0;">Випуск №5</button>
+      <button onclick="showT2(6)" id="t2tab6" style="padding:10px 12px; border:none; background:none; cursor:pointer; font-family:'Unbounded',sans-serif; font-size:11px; font-weight:700; color:#8a9ab8; border-bottom:3px solid transparent; margin-bottom:-2px; letter-spacing:0.02em; white-space:nowrap; flex-shrink:0;">Випуск №6</button>
+      <button onclick="showT2(7)" id="t2tab7" style="padding:10px 12px; border:none; background:none; cursor:pointer; font-family:'Unbounded',sans-serif; font-size:11px; font-weight:700; color:#8a9ab8; border-bottom:3px solid transparent; margin-bottom:-2px; letter-spacing:0.02em; white-space:nowrap; flex-shrink:0;">Випуск №7</button>
+      <button onclick="showT2(8)" id="t2tab8" style="padding:10px 12px; border:none; background:none; cursor:pointer; font-family:'Unbounded',sans-serif; font-size:11px; font-weight:700; color:#8a9ab8; border-bottom:3px solid transparent; margin-bottom:-2px; letter-spacing:0.02em; white-space:nowrap; flex-shrink:0;">Випуск №8</button>
+      <button onclick="showT2(9)" id="t2tab9" style="padding:10px 12px; border:none; background:none; cursor:pointer; font-family:'Unbounded',sans-serif; font-size:11px; font-weight:700; color:#8a9ab8; border-bottom:3px solid transparent; margin-bottom:-2px; letter-spacing:0.02em; white-space:nowrap; flex-shrink:0;">Випуск №9</button>
+    </div>
+    <div style="padding:1.4rem 1.6rem;">
+      <div id="t2v5"></div>
+      <div id="t2v6" style="display:none;"></div>
+      <div id="t2v7" style="display:none;"></div>
+      <div id="t2v8" style="display:none;"></div>
+      <div id="t2v9" style="display:none;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const t2Headers = ["Вул. Прорізна","Пр. Миру","Пл. Ринок","Вул. Дружби","Житломасив","Вул. Дружби","Пл. Ринок","Пр. Миру","Вул. Прорізна","Вул. Симона Петлюри"];
+
+const t2Info = {
+  5: {info:"Виїзд 7:00 · Заїзд 15:30", first:["","","","","","","","","","7:05"]},
+  6: {info:"Виїзд 7:20 · Заїзд 15:50", first:["","","","","","","","","","7:25"]},
+  7: {info:"Виїзд 6:10 · Заїзд 19:30 · Пересміна 13:00", first:null},
+  8: {info:"Виїзд 6:20 · Заїзд 14:50", first:["","","","","","","","","","6:25"]},
+  9: {info:"Виїзд 6:40 · Заїзд 18:30 · Пересміна 13:10", first:["","","","","","","","","","6:45"]},
+};
+
+const t2Data = {
+  5: [
+    ["7:20","7:30","7:40","7:47","8:00","8:05","8:10","8:20","8:30","8:45"],
+    ["9:00","9:10","9:20","9:27","9:40","9:45","9:50","10:00","10:10","10:25"],
+    ["10:40","10:50","11:00","11:07","11:20","11:25","11:30","11:40","11:50","12:05"],
+    ["12:20","12:30","12:40","12:47","13:00","13:05","13:10","13:20","13:30","13:45"],
+    ["14:00","14:10","14:20","14:27","14:40","14:45","14:50","15:00","15:10","15:25"],
+    ["15:40","15:50","16:00","16:07","16:20","16:25","16:30","16:40","16:50","17:05"],
+    ["17:20","17:30","17:40","17:47","18:00","18:05","18:10","18:20","18:30","18:45"],
+  ],
+  6: [
+    ["7:40","7:50","8:00","8:07","8:20","8:25","8:30","8:40","8:50","9:05"],
+    ["9:20","9:30","9:35","9:47","10:00","10:05","10:10","10:20","10:30","10:45"],
+    ["11:00","11:10","11:20","11:27","11:40","11:45","11:50","12:00","12:10","12:25"],
+    ["12:40","12:50","13:00","13:07","13:20","13:25","13:30","13:40","13:50","14:05"],
+    ["14:20","14:30","14:40","14:47","15:00","15:05","15:10","15:20","15:30","15:45"],
+    ["16:00","16:10","16:20","16:27","16:40","16:45","16:50","17:00","17:10","17:25"],
+    ["17:40","17:50","18:00","18:07","18:20","18:25","18:30","18:40","18:50","19:05"],
+  ],
+  7: [
+    ["6:20","6:30","6:40","6:47","7:00","7:05","7:10","7:20","7:30","7:45"],
+    ["8:00","8:10","8:20","8:27","8:40","8:45","8:50","9:00","9:10","9:25"],
+    ["9:40","9:50","10:00","10:07","10:20","10:25","10:30","10:40","10:50","11:05"],
+    ["11:20","11:30","11:40","11:47","12:00","12:05","12:10","12:20","12:30","12:45"],
+    ["13:00","13:10","13:20","13:27","13:40","13:45","13:50","14:00","14:10","14:25"],
+    ["14:40","14:50","15:00","15:07","15:20","15:25","15:30","15:40","15:50","16:05"],
+    ["16:20","16:30","16:40","16:47","17:00","17:05","17:10","17:20","17:30","17:45"],
+    ["18:00","18:10","18:20","18:27","18:40","18:45","18:50","19:00","19:10","19:25"],
+  ],
+  8: [
+    ["6:40","6:50","7:00","7:07","7:20","7:25","7:30","7:40","7:50","8:05"],
+    ["8:20","8:30","8:40","8:47","9:00","9:05","9:10","9:20","9:30","9:45"],
+    ["10:00","10:10","10:20","10:27","10:40","10:45","10:50","11:00","11:10","11:25"],
+    ["11:40","11:50","12:00","12:07","12:20","12:25","12:30","12:40","12:50","13:05"],
+    ["13:20","13:30","13:40","13:47","14:00","14:05","14:10","14:20","14:30","14:45"],
+    ["15:00","15:10","15:20","15:27","15:40","15:45","15:50","16:00","16:10","16:25"],
+    ["16:40","16:50","17:00","17:07","17:20","17:25","17:30","17:40","17:50","18:05"],
+    ["18:20","18:30","18:40","18:47","19:00","19:05","19:10","19:20","19:30","19:45"],
+  ],
+  9: [
+    ["7:00","7:10","7:20","7:27","7:40","7:45","7:50","8:00","8:10","8:25"],
+    ["8:40","8:50","9:00","9:07","9:20","9:25","9:30","9:40","9:50","10:05"],
+    ["10:20","10:30","10:40","10:47","12:00","11:05","11:10","11:20","11:30","11:45"],
+    ["12:00","12:10","12:10","12:27","12:40","12:45","12:50","13:00","13:10","13:25"],
+    ["13:40","13:50","14:00","14:07","14:20","14:25","14:30","14:40","14:50","15:05"],
+    ["15:20","15:30","15:40","15:47","16:00","16:05","16:10","16:20","16:30","16:45"],
+    ["17:00","17:10","17:20","17:27","17:40","17:45","17:50","18:00","18:10","18:25"],
+  ],
+};
+
+function buildT2Table(num) {
+  const info = t2Info[num];
+  const rows = t2Data[num];
+  const firstRow = info.first;
+  let html = `<div style="margin-bottom:1rem; font-size:12px; color:#3a4a62;"><strong>Випуск №${num}</strong> &nbsp;·&nbsp; ${info.info}</div>`;
+  html += `<div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse; font-size:12px;"><thead><tr style="background:#0a2040;">`;
+  t2Headers.forEach((h,i) => {
+    html += `<th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;${i===5?'border-left:2px solid #f5c300;':''}">${h}</th>`;
+  });
+  html += `</tr></thead><tbody>`;
+  if (firstRow) {
+    html += `<tr style="background:#f4f6fa;">`;
+    firstRow.forEach((c,i) => {
+      html += `<td style="padding:7px 6px; text-align:center; color:${c?'#0a2040':'#ccc'}; border-bottom:1px solid #e0e6f0;${i===5?'border-left:2px solid #e0e6f0;':''}">${c||''}</td>`;
+    });
+    html += `</tr>`;
+  }
+  rows.forEach((row,ri) => {
+    html += `<tr class="${ri%2===0?'tr-odd':'tr-even'}">`;
+    row.forEach((c,i) => {
+      html += `<td style="padding:7px 6px; text-align:center; border-bottom:1px solid #e0e6f0;${i===5?'border-left:2px solid #e0e6f0;':''}">${c}</td>`;
+    });
+    html += `</tr>`;
+  });
+  html += `</tbody></table></div>`;
+  return html;
+}
+
+function showT2(n) {
+  [5,6,7,8,9].forEach(i => {
+    const el = document.getElementById('t2v'+i);
+    if (el) el.style.display = i===n ? 'block' : 'none';
+    const tab = document.getElementById('t2tab'+i);
+    if (tab) { tab.style.color = i===n?'#854f0b':'#8a9ab8'; tab.style.borderBottomColor = i===n?'#854f0b':'transparent'; }
+  });
+  const container = document.getElementById('t2v'+n);
+  if (container && !container.dataset.loaded) {
+    container.innerHTML = buildT2Table(n);
+    container.dataset.loaded = '1';
+  }
+}
+
+// Init vypusk 5
+(function(){ const el = document.getElementById('t2v5'); if(el){ el.innerHTML = buildT2Table(5); el.dataset.loaded='1'; } })();
+</script>
+      <div class="route-card" onclick="document.getElementById('tram3-modal').style.display='flex'" style="cursor:pointer;">
+        <div class="route-num" style="background:#854f0b;">3</div>
+        <div class="route-name">селище КВРЗ — вул. Деповська</div>
+        <span class="tag tag-tram">🚃 Трамвай</span>
+        <div style="margin-top:6px; font-size:11px; color:#854f0b; font-weight:600; display:flex; align-items:center; gap:4px;">📋 Розклад руху →</div>
+      </div>
+
+<!-- TRAM 3 SCHEDULE MODAL -->
+<div id="tram3-modal" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(10,32,64,0.7); align-items:center; justify-content:center; padding:1rem;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#fff; border-radius:16px; max-width:780px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 12px 48px rgba(10,32,64,0.3);">
+    <div style="background:#0a2040; padding:1.2rem 1.6rem; border-radius:16px 16px 0 0; position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div style="font-family:'Unbounded',sans-serif; font-size:13px; font-weight:800; color:#f5c300; text-transform:uppercase; letter-spacing:0.04em;">Розклад руху трамваїв · Маршрут №3</div>
+        <div style="font-size:12px; color:#8a9ab8; margin-top:2px;">Вул. Деповська — КВРЗ · Щоденно</div>
+      </div>
+      <button onclick="document.getElementById('tram3-modal').style.display='none'" style="background:rgba(255,255,255,0.1); border:none; cursor:pointer; color:#fff; font-size:18px; width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">✕</button>
+    </div>
+    <div style="padding:1.4rem 1.6rem;">
+      <div style="margin-bottom:1rem; font-size:12px; color:#3a4a62;">
+        <strong>Випуск №10</strong> &nbsp;·&nbsp; 5:50–19:20 &nbsp;·&nbsp; Пересміна 12:50
+      </div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; font-size:12px;">
+          <thead>
+            <tr style="background:#0a2040;">
+              <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">#</th>
+              <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Вул. Деповська</th>
+              <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Залізничний вокзал</th>
+              <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Магазин «Ніжинський»</th>
+              <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Вул. Пилипа Орлика</th>
+              <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600; border-left:2px solid #f5c300;">КВРЗ</th>
+              <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600; border-left:2px solid #f5c300;">Вул. Пилипа Орлика</th>
+              <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Магазин «Ніжинський»</th>
+              <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Залізничний вокзал</th>
+            </tr>
+          </thead>
+          <tbody id="t3body2"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const rows = [
+    ["1","","","6:05","6:13","6:20","6:30","6:35","6:45"],
+    ["2","6:45","6:50","6:58","7:05","7:12","7:18","7:23","7:35"],
+    ["3","7:35","7:40","7:50","8:00","8:08","8:15","8:22","8:35"],
+    ["4","8:35","8:40","8:50","9:00","9:08","9:15","9:22","9:35"],
+    ["5","9:35","9:40","9:48","9:55","10:02","10:08","10:13","10:25"],
+    ["6","10:25","10:30","10:38","10:45","10:52","10:58","11:03","11:15"],
+    ["7","11:15","11:20","11:28","11:35","11:42","11:48","11:53","12:05"],
+    ["8","12:05","12:10","12:18","12:25","12:32","12:38","12:43","12:55"],
+    ["9","12:55","13:00","13:08","13:15","13:22","13:28","13:33","13:45"],
+    ["10","13:45","13:50","13:58","14:05","14:12","14:18","14:23","14:35"],
+    ["11","14:35","14:40","14:48","14:55","15:02","15:08","15:13","15:25"],
+    ["12","15:25","15:30","15:38","15:45","15:52","15:58","16:03","16:15"],
+    ["13","16:15","16:20","16:28","16:35","16:42","16:48","16:53","17:05"],
+    ["14","17:05","17:10","17:20","17:30","17:38","17:48","17:53","18:10"],
+    ["15","18:10","18:15","18:20","18:30","18:38","18:48","18:53","19:05"],
+    ["16","19:05","19:10","","","Депо 19:20","","",""],
+  ];
+  const tbody = document.getElementById('t3body2');
+  if (!tbody) return;
+  rows.forEach((row, ri) => {
+    const tr = document.createElement('tr');
+    tr.className = ri % 2 === 0 ? 'tr-even' : 'tr-odd';
+    row.forEach((cell, ci) => {
+      const td = document.createElement('td');
+      td.textContent = cell;
+      td.style.cssText = 'padding:7px 6px; text-align:center; border-bottom:1px solid #e0e6f0;' +
+        (ci === 0 ? 'font-weight:700; color:#854f0b;' : 'color:#0a2040;') +
+        (ci === 5 || ci === 6 ? 'border-left:2px solid #e0e6f0;' : '') +
+        (!cell ? 'color:#ccc;' : '');
+      if (ci === 4 && row[0] === '16') { td.colSpan = 4; td.style.fontStyle = 'italic'; td.style.color = '#8a9ab8'; }
+      tr.appendChild(td);
+      if (ci === 4 && row[0] === '16') return;
+    });
+    tbody.appendChild(tr);
+  });
+})();
+</script>
+    </div>
+  </div>
+
+  <div style="margin-top:2rem;">
+    <div style="font-family:'Unbounded',sans-serif; font-size:11px; font-weight:700; color:#185fa5; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:0.8rem; display:flex; align-items:center; gap:8px;">
+      <span style="display:inline-block; width:28px; height:2px; background:#185fa5; border-radius:2px;"></span>Автобус
+    </div>
+    <div class="routes-grid">
+      <div class="route-card" onclick="document.getElementById('bus1-modal').style.display='flex'" style="cursor:pointer;">
+        <div class="route-num">1</div>
+        <div class="route-name">вул. Симона Петлюри — завод «Мотордеталь»</div>
+        <span class="tag tag-bus">🚌 Автобус</span>
+        <div style="margin-top:6px; font-size:11px; color:#185fa5; font-weight:600; display:flex; align-items:center; gap:4px;">📋 Розклад руху →</div>
+      </div>
+
+<!-- BUS 1 SCHEDULE MODAL -->
+<div id="bus1-modal" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(10,32,64,0.7); align-items:center; justify-content:center; padding:1rem;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#fff; border-radius:16px; max-width:720px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 12px 48px rgba(10,32,64,0.3);">
+    <div style="background:#0a2040; padding:1.2rem 1.6rem; border-radius:16px 16px 0 0; position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div style="font-family:'Unbounded',sans-serif; font-size:13px; font-weight:800; color:#f5c300; text-transform:uppercase; letter-spacing:0.04em;">Розклад руху · Автобус №1</div>
+        <div style="font-size:12px; color:#8a9ab8; margin-top:2px;">вул. Симона Петлюри — Завод «Мотордеталь»</div>
+      </div>
+      <button onclick="document.getElementById('bus1-modal').style.display='none'" style="background:rgba(255,255,255,0.1); border:none; cursor:pointer; color:#fff; font-size:18px; width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">✕</button>
+    </div>
+
+    <div style="display:flex; border-bottom:2px solid var(--gray-200); background:var(--gray-100); padding:0 1.2rem; gap:0; overflow-x:auto;">
+      <button onclick="showBus1('pnpt')" id="bus1tabpnpt" style="padding:10px 14px; border:none; background:none; cursor:pointer; font-family:'Unbounded',sans-serif; font-size:10px; font-weight:700; color:#185fa5; border-bottom:3px solid #185fa5; margin-bottom:-2px; white-space:nowrap;">Пн–Пт</button>
+      <button onclick="showBus1('v4')" id="bus1tabv4" style="padding:10px 14px; border:none; background:none; cursor:pointer; font-family:'Unbounded',sans-serif; font-size:10px; font-weight:700; color:#8a9ab8; border-bottom:3px solid transparent; margin-bottom:-2px; white-space:nowrap;">Щодня · Випуск 4</button>
+      <button onclick="showBus1('v16')" id="bus1tabv16" style="padding:10px 14px; border:none; background:none; cursor:pointer; font-family:'Unbounded',sans-serif; font-size:10px; font-weight:700; color:#8a9ab8; border-bottom:3px solid transparent; margin-bottom:-2px; white-space:nowrap;">Щодня · Випуск 16</button>
+    </div>
+
+    <div style="padding:1.4rem 1.6rem;">
+
+      <!-- Пн-Пт -->
+      <div id="bus1vpnpt">
+        <div style="font-size:12px; color:#3a4a62; margin-bottom:1rem;"><strong>Понеділок–П'ятниця</strong> &nbsp;·&nbsp; Заїзд в депо 18:15</div>
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+          <thead><tr style="background:#0a2040;">
+            <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">«Вул. Симона Петлюри»</th>
+            <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">З-д «Мотордеталь Конотоп»</th>
+          </tr></thead>
+          <tbody>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">6:50</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">7:22</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">7:54</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">8:26</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">8:58</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">9:30</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">10:02</td><td style="padding:9px 16px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td></tr>
+            <tr class="tr-info"><td colspan="2" style="padding:8px 16px; text-align:center; color:#c9a100; font-weight:700; border-bottom:1px solid #e0e6f0; font-size:12px;">⏸ Перерва 10:02 – 11:34</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">11:34</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">12:06</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">12:38</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">13:10</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">13:42</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">14:14</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">14:46</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">15:18</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">15:50</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">16:22</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">16:54</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">17:26</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">17:58</td><td style="padding:9px 16px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td></tr>
+            <tr style="background:#0a2040;"><td colspan="2" style="padding:9px 16px; text-align:center; color:#f5c300; font-weight:700; font-size:12px;">🏁 Заїзд в депо 18:15</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Щодня випуск 4 -->
+      <div id="bus1vv4" style="display:none;">
+        <div style="font-size:12px; color:#3a4a62; margin-bottom:1rem;"><strong>Щодня · 4 випуск</strong></div>
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+          <thead><tr style="background:#0a2040;">
+            <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">З-д «Мотордеталь»</th>
+            <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">Вул. Петлюри</th>
+          </tr></thead>
+          <tbody>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">6:14</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">6:40</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">7:12</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">7:44</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">8:16</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">8:48</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">9:35</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">10:14</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">10:46</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">11:18</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">11:50</td><td style="padding:9px 16px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td></tr>
+            <tr class="tr-info"><td colspan="2" style="padding:8px 16px; text-align:center; color:#c9a100; font-weight:700; border-bottom:1px solid #e0e6f0; font-size:12px;">⏸ 11:50 – 12:54</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">12:54</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">13:26</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">13:58</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">14:30</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">15:02</td><td style="padding:9px 16px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td></tr>
+            <tr class="tr-info"><td colspan="2" style="padding:8px 16px; text-align:center; color:#c9a100; font-weight:700; border-bottom:1px solid #e0e6f0; font-size:12px;">⏸ 15:02 – 16:06</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">16:06</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">16:38</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">17:10</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">17:42</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">18:14</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">18:46</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">19:18</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">19:50</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">20:22</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">20:54</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Щодня випуск 16 -->
+      <div id="bus1vv16" style="display:none;">
+        <div style="font-size:12px; color:#3a4a62; margin-bottom:1rem;"><strong>Щодня · 16 випуск</strong></div>
+        <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; font-size:12px; min-width:500px;">
+          <thead><tr style="background:#0a2040;">
+            <th style="padding:8px 10px; color:#f5c300; font-size:10px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">Вул. Петлюри</th>
+            <th style="padding:8px 10px; color:#f5c300; font-size:10px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">КТУ</th>
+            <th style="padding:8px 10px; color:#f5c300; font-size:10px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">Залізничний вокзал</th>
+            <th style="padding:8px 10px; color:#f5c300; font-size:10px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">З-д «Мотордеталь»</th>
+          </tr></thead>
+          <tbody>
+            <tr class="tr-even"><td style="padding:8px 10px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 10px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 10px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">6:15</td><td style="padding:8px 10px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">6:40</td></tr>
+            <tr class="tr-odd"><td style="padding:8px 10px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">7:12</td><td style="padding:8px 10px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 10px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 10px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">7:44</td></tr>
+            <tr class="tr-even"><td style="padding:8px 10px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">8:16</td><td style="padding:8px 10px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 10px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 10px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">8:48</td></tr>
+            <tr class="tr-odd"><td style="padding:8px 10px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">9:35</td><td style="padding:8px 10px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 10px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 10px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">10:14</td></tr>
+            <tr class="tr-even"><td style="padding:8px 10px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">10:46</td><td style="padding:8px 10px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 10px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 10px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">11:18</td></tr>
+            <tr class="tr-odd"><td style="padding:8px 10px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">11:50</td><td style="padding:8px 10px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 10px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 10px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">12:22</td></tr>
+            <tr class="tr-info"><td colspan="4" style="padding:8px 10px; text-align:center; color:#c9a100; font-weight:700; border-bottom:1px solid #e0e6f0; font-size:12px;">⏸ 12:22 – 13:26</td></tr>
+            <tr class="tr-even"><td style="padding:8px 10px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 10px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 10px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 10px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">13:26</td></tr>
+            <tr class="tr-odd"><td style="padding:8px 10px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">13:58</td><td style="padding:8px 10px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 10px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 10px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">14:30</td></tr>
+            <tr class="tr-even"><td style="padding:8px 10px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">15:02</td><td style="padding:8px 10px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 10px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 10px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">15:34</td></tr>
+            <tr class="tr-odd"><td style="padding:8px 10px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">16:06</td><td style="padding:8px 10px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 10px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 10px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td></tr>
+            <tr class="tr-info"><td colspan="4" style="padding:8px 10px; text-align:center; color:#c9a100; font-weight:700; border-bottom:1px solid #e0e6f0; font-size:12px;">⏸ 16:06 – 17:10</td></tr>
+            <tr class="tr-even"><td style="padding:8px 10px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">17:10</td><td style="padding:8px 10px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 10px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 10px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">17:42</td></tr>
+            <tr class="tr-odd"><td style="padding:8px 10px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">18:14</td><td style="padding:8px 10px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 10px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 10px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">18:46</td></tr>
+            <tr class="tr-even"><td style="padding:8px 10px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">19:22</td><td style="padding:8px 10px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 10px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">19:30</td><td style="padding:8px 10px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">19:50</td></tr>
+            <tr class="tr-odd"><td style="padding:8px 10px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">20:22</td><td style="padding:8px 10px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 10px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">20:30</td><td style="padding:8px 10px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">20:54</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</script>
+
+      <div class="route-card" onclick="document.getElementById('bus2-modal').style.display='flex'" style="cursor:pointer;">
+        <div class="route-num">2</div>
+        <div class="route-name">Кільцевий: вул. Симона Петлюри — Ліцей №3 — ЦРЛ — Житловий масив — ЦРЛ — вул. Симона Петлюри</div>
+        <span class="tag tag-bus">🚌 Автобус</span>
+        <div style="margin-top:6px; font-size:11px; color:#185fa5; font-weight:600; display:flex; align-items:center; gap:4px;">📋 Розклад руху →</div>
+      </div>
+
+<!-- BUS 2 SCHEDULE MODAL -->
+<div id="bus2-modal" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(10,32,64,0.7); align-items:center; justify-content:center; padding:1rem;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#fff; border-radius:16px; max-width:780px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 12px 48px rgba(10,32,64,0.3);">
+    <div style="background:#0a2040; padding:1.2rem 1.6rem; border-radius:16px 16px 0 0; position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div style="font-family:'Unbounded',sans-serif; font-size:13px; font-weight:800; color:#f5c300; text-transform:uppercase; letter-spacing:0.04em;">Розклад руху · Автобус №2 · Кільцевий</div>
+        <div style="font-size:12px; color:#8a9ab8; margin-top:2px;">Маршрут №2</div>
+      </div>
+      <button onclick="document.getElementById('bus2-modal').style.display='none'" style="background:rgba(255,255,255,0.1); border:none; cursor:pointer; color:#fff; font-size:18px; width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">✕</button>
+    </div>
+    <div style="padding:1.4rem 1.6rem; overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; font-size:12px; min-width:700px;">
+        <thead>
+          <tr style="background:#0a2040;">
+            <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Вул. Симона Петлюри</th>
+            <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Ліцей №3</th>
+            <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Магазин Спортивний</th>
+            <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Лікарня</th>
+            <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Ліцей №1</th>
+            <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Житловий масив</th>
+            <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Будинок торгівлі</th>
+            <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Лікарня (оберт., Проспект Миру)</th>
+            <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Залізничний вокзал</th>
+          </tr>
+        </thead>
+        <tbody id="bus2tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const rows = [
+    ["7:00","7:05","7:10","7:13","7:16","7:25","7:35","7:38","7:45"],
+    ["8:00","8:05","8:10","8:13","8:16","8:25","8:35","8:38","8:45"],
+    ["9:00","9:05","9:10","9:13","9:16","9:25","9:35","9:38","9:45"],
+    ["10:00","10:05","10:10","10:13","10:16","10:25","10:35","10:38","10:45"],
+    ["11:00","11:05","11:10","11:13","11:16","11:25","11:35","11:38","11:45"],
+    ["12:00","12:05","12:10","12:13","12:16","12:25","12:35","12:38","12:45"],
+    ["14:00","14:05","14:10","14:13","14:16","14:25","14:35","14:38","14:45"],
+    ["15:00","15:05","15:10","15:13","15:16","15:25","15:35","15:38","15:45"],
+    ["16:00","16:05","16:10","16:13","16:16","16:25","16:35","16:38","16:45"],
+    ["17:00","17:05","17:10","17:13","17:16","17:50","18:00","18:05","18:12"],
+    ["18:30","—","—","—","—","—","—","—","—"],
+  ];
+  const tbody = document.getElementById('bus2tbody');
+  if (!tbody) return;
+  rows.forEach((row, ri) => {
+    const tr = document.createElement('tr');
+    tr.className = ri % 2 === 0 ? 'tr-even' : 'tr-odd';
+    row.forEach(cell => {
+      const td = document.createElement('td');
+      td.textContent = cell;
+      td.style.cssText = 'padding:8px 6px; text-align:center; border-bottom:1px solid #e0e6f0; color:' + (cell === '—' ? '#ccc' : '#0a2040') + '; font-weight:' + (cell !== '—' ? '600' : '400') + ';';
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+})();
+</script>
+      <div class="route-card" onclick="document.getElementById('bus3-modal').style.display='flex'" style="cursor:pointer;">
+        <div class="route-num">3</div>
+        <div class="route-name">селище КВРЗ — вул. Будівельників</div>
+        <span class="tag tag-bus">🚌 Автобус</span>
+        <div style="margin-top:6px; font-size:11px; color:#185fa5; font-weight:600; display:flex; align-items:center; gap:4px;">📋 Розклад руху →</div>
+      </div>
+
+<!-- BUS 3 SCHEDULE MODAL -->
+<div id="bus3-modal" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(10,32,64,0.7); align-items:center; justify-content:center; padding:1rem;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#fff; border-radius:16px; max-width:780px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 12px 48px rgba(10,32,64,0.3);">
+    <div style="background:#0a2040; padding:1.2rem 1.6rem; border-radius:16px 16px 0 0; position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div style="font-family:'Unbounded',sans-serif; font-size:13px; font-weight:800; color:#f5c300; text-transform:uppercase; letter-spacing:0.04em;">Розклад руху · Автобус №3</div>
+        <div style="font-size:12px; color:#8a9ab8; margin-top:2px;">Маршрут №3 · Селище КВРЗ — Вул. Будівельників</div>
+      </div>
+      <button onclick="document.getElementById('bus3-modal').style.display='none'" style="background:rgba(255,255,255,0.1); border:none; cursor:pointer; color:#fff; font-size:18px; width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">✕</button>
+    </div>
+    <div style="padding:1.4rem 1.6rem; overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; font-size:12px; min-width:680px;">
+        <thead>
+          <tr style="background:#0a2040;">
+            <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Селище КВРЗ</th>
+            <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Невський ринок</th>
+            <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Будинок торгівлі</th>
+            <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Воронцовський ринок</th>
+            <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Вул. Будівельників</th>
+            <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600; border-left:2px solid #f5c300;">Воронцовський ринок</th>
+            <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Будинок торгівлі</th>
+            <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Невський ринок</th>
+          </tr>
+        </thead>
+        <tbody id="bus3tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const rows = [
+    ["7:00","7:07","7:16","7:22","7:30","7:37","7:42","7:48"],
+    ["8:00","8:07","8:16","8:22","8:30","8:37","8:42","8:48"],
+    ["9:00","9:07","9:16","9:22","9:30","9:37","9:42","9:48"],
+    ["10:00","10:07","10:16","10:22","10:30","10:37","10:42","10:48"],
+    ["11:00","11:07","11:16","11:22","12:30","12:37","12:42","12:48"],
+    ["13:00","13:07","13:16","13:22","13:30","13:37","13:42","13:48"],
+    ["14:00","14:07","14:16","14:22","14:30","14:37","13:42","13:48"],
+    ["15:00","15:07","15:16","15:22","16:30","16:37","16:42","16:48"],
+    ["17:00","17:07","17:16","17:22","17:30","17:37","17:42","17:48"],
+    ["18:00","18:07","18:16","18:22","18:30","18:37","18:42","18:48"],
+    ["19:00","19:07","19:16","19:22","19:30","19:37","19:42","19:48"],
+    ["20:00","20:07","20:16","20:22","20:30","—","—","—"],
+  ];
+  const tbody = document.getElementById('bus3tbody');
+  if (!tbody) return;
+  rows.forEach((row, ri) => {
+    const tr = document.createElement('tr');
+    tr.className = ri % 2 === 0 ? 'tr-even' : 'tr-odd';
+    row.forEach((cell, ci) => {
+      const td = document.createElement('td');
+      td.textContent = cell;
+      td.style.cssText = 'padding:8px 6px; text-align:center; border-bottom:1px solid #e0e6f0;' +
+        (cell === '—' ? 'color:#ccc;' : 'color:#0a2040; font-weight:600;') +
+        (ci === 5 ? 'border-left:2px solid #e0e6f0;' : '');
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+})();
+</script>
+      <div class="route-card" onclick="document.getElementById('bus4-modal').style.display='flex'" style="cursor:pointer;">
+        <div class="route-num">4</div>
+        <div class="route-name">Ліцей №3 — Загребелля</div>
+        <span class="tag tag-bus">🚌 Автобус</span>
+        <div style="margin-top:6px; font-size:11px; color:#185fa5; font-weight:600; display:flex; align-items:center; gap:4px;">📋 Розклад руху →</div>
+      </div>
+
+<!-- BUS 4 SCHEDULE MODAL -->
+<div id="bus4-modal" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(10,32,64,0.7); align-items:center; justify-content:center; padding:1rem;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#fff; border-radius:16px; max-width:560px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 12px 48px rgba(10,32,64,0.3);">
+    <div style="background:#0a2040; padding:1.2rem 1.6rem; border-radius:16px 16px 0 0; position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div style="font-family:'Unbounded',sans-serif; font-size:13px; font-weight:800; color:#f5c300; text-transform:uppercase; letter-spacing:0.04em;">Розклад руху · Автобус №4</div>
+        <div style="font-size:12px; color:#8a9ab8; margin-top:2px;">Ліцей №3 — Загребелля</div>
+      </div>
+      <button onclick="document.getElementById('bus4-modal').style.display='none'" style="background:rgba(255,255,255,0.1); border:none; cursor:pointer; color:#fff; font-size:18px; width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">✕</button>
+    </div>
+
+    <div style="display:flex; border-bottom:2px solid var(--gray-200); background:var(--gray-100); padding:0 1.6rem; gap:0.5rem;">
+      <button onclick="showBus4(1)" id="bus4tab1" style="padding:10px 16px; border:none; background:none; cursor:pointer; font-family:'Unbounded',sans-serif; font-size:11px; font-weight:700; color:#185fa5; border-bottom:3px solid #185fa5; margin-bottom:-2px; letter-spacing:0.03em;">Маршрут 4/1</button>
+      <button onclick="showBus4(2)" id="bus4tab2" style="padding:10px 16px; border:none; background:none; cursor:pointer; font-family:'Unbounded',sans-serif; font-size:11px; font-weight:700; color:#8a9ab8; border-bottom:3px solid transparent; margin-bottom:-2px; letter-spacing:0.03em;">Маршрут 4/2</button>
+    </div>
+
+    <div style="padding:1.4rem 1.6rem;">
+      <!-- 4/1 -->
+      <div id="bus4v1">
+        <div style="font-size:12px; color:#3a4a62; margin-bottom:1rem;"><strong>Маршрут 4/1</strong> &nbsp;·&nbsp; Заїзд у депо о 20:30</div>
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+          <thead><tr style="background:#0a2040;">
+            <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">«Конотопський ліцей №3»</th>
+            <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">«Загребелля»</th>
+          </tr></thead>
+          <tbody>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">7:00</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">7:35</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">8:15</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">8:50</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">9:30</td><td style="padding:9px 16px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td></tr>
+            <tr class="tr-info"><td colspan="2" style="padding:8px 16px; text-align:center; color:#c9a100; font-weight:700; border-bottom:1px solid #e0e6f0; font-size:12px;">⏸ Перерва 9:30 – 10:30</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">10:30</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">11:10</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">11:45</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">12:30</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">13:15</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0; display:flex; flex-direction:column; gap:2px;"><span>13:50</span><span style="font-size:11px; color:#854f0b;">до кладовища</span></td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">14:15</td><td style="padding:9px 16px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td></tr>
+            <tr class="tr-info"><td colspan="2" style="padding:8px 16px; text-align:center; color:#c9a100; font-weight:700; border-bottom:1px solid #e0e6f0; font-size:12px;">⏸ Перерва 14:15 – 15:00</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">15:00</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">15:40</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">16:15</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">16:55</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">17:30</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">18:10</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">18:45</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">19:35 <span style="font-size:11px; color:#3a4a62;">«Загребелля»</span></td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">20:00</td><td style="padding:9px 16px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td></tr>
+            <tr style="background:#0a2040;"><td colspan="2" style="padding:9px 16px; text-align:center; color:#f5c300; font-weight:700; font-size:12px;">🏁 Заїзд у депо о 20:30</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 4/2 -->
+      <div id="bus4v2" style="display:none;">
+        <div style="font-size:12px; color:#3a4a62; margin-bottom:1rem;"><strong>Маршрут 4/2</strong> &nbsp;·&nbsp; Заїзд у депо о 20:00</div>
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+          <thead><tr style="background:#0a2040;">
+            <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">«Конотопський ліцей №3»</th>
+            <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">«Загребелля»</th>
+          </tr></thead>
+          <tbody>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">6:45</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">7:15</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">8:00</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">8:35</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">9:15</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">9:50</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">10:30</td><td style="padding:9px 16px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td></tr>
+            <tr class="tr-info"><td colspan="2" style="padding:8px 16px; text-align:center; color:#c9a100; font-weight:700; border-bottom:1px solid #e0e6f0; font-size:12px;">⏸ Перерва 10:30 – 11:15</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">11:15</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">11:55</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">12:30</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">13:10</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">13:45</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">14:25</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">15:00</td><td style="padding:9px 16px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td></tr>
+            <tr class="tr-info"><td colspan="2" style="padding:8px 16px; text-align:center; color:#c9a100; font-weight:700; border-bottom:1px solid #e0e6f0; font-size:12px;">⏸ Перерва 15:00 – 15:45</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">15:45</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">16:25</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">17:00</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">17:40</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">18:15</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">18:55</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">19:30</td><td style="padding:9px 16px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td></tr>
+            <tr style="background:#0a2040;"><td colspan="2" style="padding:9px 16px; text-align:center; color:#f5c300; font-weight:700; font-size:12px;">🏁 Заїзд у депо о 20:00</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showBus1(n) {
+  ['pnpt','v4','v16'].forEach(i => {
+    const el = document.getElementById('bus1v'+i);
+    if (el) el.style.display = i===n ? 'block' : 'none';
+    const tab = document.getElementById('bus1tab'+i);
+    if (tab) { tab.style.color = i===n?'#185fa5':'#8a9ab8'; tab.style.borderBottomColor = i===n?'#185fa5':'transparent'; }
+  });
+}
+function showBus4(n) {
+  [1,2].forEach(i => {
+    document.getElementById('bus4v'+i).style.display = i===n ? 'block' : 'none';
+    const tab = document.getElementById('bus4tab'+i);
+    tab.style.color = i===n ? '#185fa5' : '#8a9ab8';
+    tab.style.borderBottomColor = i===n ? '#185fa5' : 'transparent';
+  });
+}
+</script>
+      <div class="route-card" onclick="document.getElementById('bus5-modal').style.display='flex'" style="cursor:pointer;">
+        <div class="route-num">5</div>
+        <div class="route-name">вул. Симона Петлюри — с. Лобківка</div>
+        <span class="tag tag-bus">🚌 Автобус</span>
+        <div style="margin-top:6px; font-size:11px; color:#185fa5; font-weight:600; display:flex; align-items:center; gap:4px;">📋 Розклад руху →</div>
+      </div>
+
+<!-- BUS 5 SCHEDULE MODAL -->
+<div id="bus5-modal" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(10,32,64,0.7); align-items:center; justify-content:center; padding:1rem;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#fff; border-radius:16px; max-width:560px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 12px 48px rgba(10,32,64,0.3);">
+    <div style="background:#0a2040; padding:1.2rem 1.6rem; border-radius:16px 16px 0 0; position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div style="font-family:'Unbounded',sans-serif; font-size:13px; font-weight:800; color:#f5c300; text-transform:uppercase; letter-spacing:0.04em;">Розклад руху · Автобус №5</div>
+        <div style="font-size:12px; color:#8a9ab8; margin-top:2px;">Вул. Симона Петлюри — с. Лобківка</div>
+      </div>
+      <button onclick="document.getElementById('bus5-modal').style.display='none'" style="background:rgba(255,255,255,0.1); border:none; cursor:pointer; color:#fff; font-size:18px; width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">✕</button>
+    </div>
+    <div style="padding:1.4rem 1.6rem;">
+      <table style="width:100%; border-collapse:collapse; font-size:13px;">
+        <thead>
+          <tr style="background:#0a2040;">
+            <th style="padding:10px 12px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">Вул. Петлюри</th>
+            <th style="padding:10px 12px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">Лобківка</th>
+            <th style="padding:10px 12px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">Калинівка</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="background:#f4f6fa;"><td style="padding:8px 12px; text-align:center; color:#0a2040; font-weight:600; border-bottom:1px solid #e0e6f0;">6:00</td><td style="padding:8px 12px; text-align:center; color:#0a2040; border-bottom:1px solid #e0e6f0;">6:45</td><td style="padding:8px 12px; text-align:center; color:#0a2040; border-bottom:1px solid #e0e6f0;">6:55</td></tr>
+          <tr style="background:#fff;"><td style="padding:8px 12px; text-align:center; color:#0a2040; font-weight:600; border-bottom:1px solid #e0e6f0;">7:30</td><td style="padding:8px 12px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 12px; text-align:center; color:#0a2040; border-bottom:1px solid #e0e6f0;">8:00</td></tr>
+          <tr style="background:#f4f6fa;"><td style="padding:8px 12px; text-align:center; color:#0a2040; font-weight:600; border-bottom:1px solid #e0e6f0;">8:30</td><td style="padding:8px 12px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 12px; text-align:center; color:#0a2040; border-bottom:1px solid #e0e6f0;">9:00</td></tr>
+          <tr style="background:#fff;"><td style="padding:8px 12px; text-align:center; color:#0a2040; font-weight:600; border-bottom:1px solid #e0e6f0;">9:30</td><td style="padding:8px 12px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 12px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td></tr>
+          <tr style="background:#e8f0fb;"><td colspan="3" style="padding:8px 12px; text-align:center; color:#8a9ab8; font-size:11px; font-style:italic; border-bottom:1px solid #e0e6f0;">⏸ Перерва 9:30 – 11:20</td></tr>
+          <tr style="background:#f4f6fa;"><td style="padding:8px 12px; text-align:center; color:#0a2040; font-weight:600; border-bottom:1px solid #e0e6f0;">11:30</td><td style="padding:8px 12px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 12px; text-align:center; color:#0a2040; border-bottom:1px solid #e0e6f0;">12:00</td></tr>
+          <tr style="background:#fff;"><td style="padding:8px 12px; text-align:center; color:#0a2040; font-weight:600; border-bottom:1px solid #e0e6f0;">12:30</td><td style="padding:8px 12px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 12px; text-align:center; color:#0a2040; border-bottom:1px solid #e0e6f0;">13:00</td></tr>
+          <tr style="background:#f4f6fa;"><td style="padding:8px 12px; text-align:center; color:#0a2040; font-weight:600; border-bottom:1px solid #e0e6f0;">13:30</td><td style="padding:8px 12px; text-align:center; color:#0a2040; border-bottom:1px solid #e0e6f0;">14:00</td><td style="padding:8px 12px; text-align:center; color:#0a2040; border-bottom:1px solid #e0e6f0;">14:10</td></tr>
+          <tr style="background:#e8f0fb;"><td colspan="3" style="padding:8px 12px; text-align:center; color:#8a9ab8; font-size:11px; font-style:italic; border-bottom:1px solid #e0e6f0;">⏸ Перерва 14:30 – 15:20</td></tr>
+          <tr style="background:#fff;"><td style="padding:8px 12px; text-align:center; color:#0a2040; font-weight:600; border-bottom:1px solid #e0e6f0;">14:30</td><td style="padding:8px 12px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 12px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td></tr>
+          <tr style="background:#f4f6fa;"><td style="padding:8px 12px; text-align:center; color:#0a2040; font-weight:600; border-bottom:1px solid #e0e6f0;">15:30</td><td style="padding:8px 12px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 12px; text-align:center; color:#0a2040; border-bottom:1px solid #e0e6f0;">16:00</td></tr>
+          <tr style="background:#fff;"><td style="padding:8px 12px; text-align:center; color:#0a2040; font-weight:600; border-bottom:1px solid #e0e6f0;">16:30</td><td style="padding:8px 12px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 12px; text-align:center; color:#0a2040; border-bottom:1px solid #e0e6f0;">17:00</td></tr>
+          <tr style="background:#f4f6fa;"><td style="padding:8px 12px; text-align:center; color:#0a2040; font-weight:600; border-bottom:1px solid #e0e6f0;">17:30</td><td style="padding:8px 12px; text-align:center; color:#0a2040; border-bottom:1px solid #e0e6f0;">18:00</td><td style="padding:8px 12px; text-align:center; color:#0a2040; border-bottom:1px solid #e0e6f0;">18:10</td></tr>
+          <tr style="background:#fff;"><td style="padding:8px 12px; text-align:center; color:#0a2040; font-weight:600; border-bottom:1px solid #e0e6f0;">18:30</td><td style="padding:8px 12px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:8px 12px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td></tr>
+          <tr style="background:#0a2040;"><td colspan="3" style="padding:9px 12px; text-align:center; color:#f5c300; font-weight:700; font-size:12px;">🏁 18:50 заїзд в депо</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+      <div class="route-card" onclick="document.getElementById('bus8-modal').style.display='flex'" style="cursor:pointer;">
+        <div class="route-num">8</div>
+        <div class="route-name">вул. Професійна — вул. Будівельників</div>
+        <span class="tag tag-bus">🚌 Автобус</span>
+        <div style="margin-top:6px; font-size:11px; color:#185fa5; font-weight:600; display:flex; align-items:center; gap:4px;">📋 Розклад руху →</div>
+      </div>
+
+<!-- BUS 8 SCHEDULE MODAL -->
+<div id="bus8-modal" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(10,32,64,0.7); align-items:center; justify-content:center; padding:1rem;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#fff; border-radius:16px; max-width:780px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 12px 48px rgba(10,32,64,0.3);">
+    <div style="background:#0a2040; padding:1.2rem 1.6rem; border-radius:16px 16px 0 0; position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div style="font-family:'Unbounded',sans-serif; font-size:13px; font-weight:800; color:#f5c300; text-transform:uppercase; letter-spacing:0.04em;">Розклад руху · Автобус №8</div>
+        <div style="font-size:12px; color:#8a9ab8; margin-top:2px;">Вул. Професійна — Вул. Будівельників</div>
+      </div>
+      <button onclick="document.getElementById('bus8-modal').style.display='none'" style="background:rgba(255,255,255,0.1); border:none; cursor:pointer; color:#fff; font-size:18px; width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">✕</button>
+    </div>
+    <div style="padding:1.4rem 1.6rem; overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; font-size:12px; min-width:650px;">
+        <thead>
+          <tr style="background:#0a2040;">
+            <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Вул. Професійна</th>
+            <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Невський ринок</th>
+            <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Будинок торгівлі</th>
+            <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Воронцовський ринок</th>
+            <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Вул. Будівельників</th>
+            <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600; border-left:2px solid #f5c300;">Воронцовський ринок</th>
+            <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Будинок торгівлі</th>
+            <th style="padding:8px 6px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Невський ринок</th>
+          </tr>
+        </thead>
+        <tbody id="bus8tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const rows = [
+    ["6:30","6:38","6:44","6:50","7:00","7:07","7:12","7:18"],
+    ["7:30","7:38","7:44","7:50","8:00","8:07","8:12","8:18"],
+    ["8:30","8:38","8:44","8:50","9:00","9:07","9:12","9:18"],
+    ["9:30","9:38","9:44","9:50","11:00","11:07","11:12","11:18"],
+    ["11:30","11:38","11:44","11:50","12:00","12:07","12:12","12:18"],
+    ["12:30","12:38","12:44","12:50","13:00","13:07","13:12","13:18"],
+    ["13:30","13:38","13:44","13:50","15:00","15:07","15:12","15:18"],
+    ["15:30","15:38","15:44","15:50","16:00","16:07","16:12","16:18"],
+    ["16:30","16:38","16:44","16:50","17:00","17:07","17:12","17:18"],
+    ["17:30","17:38","17:44","17:50","18:00","18:07","18:12","18:18"],
+    ["18:30","18:38","18:44","18:50","19:00","19:07","19:12","19:18"],
+    ["19:30","19:38","19:44","19:50","20:00","—","—","—"],
+  ];
+  const tbody = document.getElementById('bus8tbody');
+  if (!tbody) return;
+  rows.forEach((row, ri) => {
+    const tr = document.createElement('tr');
+    tr.className = ri % 2 === 0 ? 'tr-even' : 'tr-odd';
+    row.forEach((cell, ci) => {
+      const td = document.createElement('td');
+      td.textContent = cell;
+      td.style.cssText = 'padding:8px 6px; text-align:center; border-bottom:1px solid #e0e6f0;' +
+        (cell === '—' ? 'color:#ccc;' : 'color:#0a2040; font-weight:600;') +
+        (ci === 5 ? 'border-left:2px solid #e0e6f0;' : '');
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+})();
+</script>
+      <div class="route-card" onclick="document.getElementById('bus14-modal').style.display='flex'" style="cursor:pointer;">
+        <div class="route-num">14</div>
+        <div class="route-name">Ліцей №3 — СПТУ-33</div>
+        <span class="tag tag-bus">🚌 Автобус</span>
+        <div style="margin-top:6px; font-size:11px; color:#185fa5; font-weight:600; display:flex; align-items:center; gap:4px;">📋 Розклад руху →</div>
+      </div>
+
+<!-- BUS 14 SCHEDULE MODAL -->
+<div id="bus14-modal" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(10,32,64,0.7); align-items:center; justify-content:center; padding:1rem;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#fff; border-radius:16px; max-width:480px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 12px 48px rgba(10,32,64,0.3);">
+    <div style="background:#0a2040; padding:1.2rem 1.6rem; border-radius:16px 16px 0 0; position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div style="font-family:'Unbounded',sans-serif; font-size:13px; font-weight:800; color:#f5c300; text-transform:uppercase; letter-spacing:0.04em;">Розклад руху · Автобус №14</div>
+        <div style="font-size:12px; color:#8a9ab8; margin-top:2px;">Ліцей №3 — СПТУ-33</div>
+      </div>
+      <button onclick="document.getElementById('bus14-modal').style.display='none'" style="background:rgba(255,255,255,0.1); border:none; cursor:pointer; color:#fff; font-size:18px; width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">✕</button>
+    </div>
+
+    <div style="display:flex; border-bottom:2px solid var(--gray-200); background:var(--gray-100); padding:0 0.6rem; gap:0; overflow-x:auto; scrollbar-width:none;">
+      <button onclick="showBus14(3)" id="bus14tab3" style="padding:10px 14px; border:none; background:none; cursor:pointer; font-family:'Unbounded',sans-serif; font-size:10px; font-weight:700; color:#185fa5; border-bottom:3px solid #185fa5; margin-bottom:-2px; white-space:nowrap; flex-shrink:0;">Випуск №3</button>
+      <button onclick="showBus14(5)" id="bus14tab5" style="padding:10px 14px; border:none; background:none; cursor:pointer; font-family:'Unbounded',sans-serif; font-size:10px; font-weight:700; color:#8a9ab8; border-bottom:3px solid transparent; margin-bottom:-2px; white-space:nowrap; flex-shrink:0;">Випуск №5</button>
+    </div>
+
+    <div style="padding:1.4rem 1.6rem;">
+
+      <!-- Випуск №3 -->
+      <div id="bus14v3">
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+          <thead><tr style="background:#0a2040;">
+            <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">Ліцей №3</th>
+            <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">СПТУ-33</th>
+          </tr></thead>
+          <tbody>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">6:50</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">7:30</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">8:05</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">8:50 (житлом)</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">9:20</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">10:00</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">10:35</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">11:15 (житлом)</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">11:50</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">12:30</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">13:05</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">13:50 (житлом)</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">14:20</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">15:00</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">15:35</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">16:15 (33 уч.)</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">16:50</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">17:30</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">18:05</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">18:50 (далі в депо)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Випуск №5 -->
+      <div id="bus14v5" style="display:none;">
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+          <thead><tr style="background:#0a2040;">
+            <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">Ліцей №3</th>
+            <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">СПТУ-33</th>
+          </tr></thead>
+          <tbody>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">7:20</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">8:00</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">8:35</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">9:20 (житлом)</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">9:50</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">10:30</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">11:05</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">11:50 (житлом)</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">12:20</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">13:00</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">13:35</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">14:20 (житлом)</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">14:50</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">15:30</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">16:05</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">16:50 (завод)</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">17:20</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">18:00</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">18:35</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">Депо</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function showBus14(n) {
+  [3,5].forEach(i => {
+    const el = document.getElementById('bus14v'+i);
+    if (el) el.style.display = i===n ? 'block' : 'none';
+    const tab = document.getElementById('bus14tab'+i);
+    if (tab) { tab.style.color = i===n?'#185fa5':'#8a9ab8'; tab.style.borderBottomColor = i===n?'#185fa5':'transparent'; }
+  });
+}
+</script>
+      <div class="route-card" onclick="document.getElementById('bus15-modal').style.display='flex'" style="cursor:pointer;">
+        <div class="route-num">15</div>
+        <div class="route-name">вул. Симона Петлюри — вул. Інтернатна</div>
+        <span class="tag tag-bus">🚌 Автобус</span>
+        <div style="margin-top:6px; font-size:11px; color:#185fa5; font-weight:600; display:flex; align-items:center; gap:4px;">📋 Розклад руху →</div>
+      </div>
+
+<!-- BUS 15 SCHEDULE MODAL -->
+<div id="bus15-modal" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(10,32,64,0.7); align-items:center; justify-content:center; padding:1rem;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#fff; border-radius:16px; max-width:480px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 12px 48px rgba(10,32,64,0.3);">
+    <div style="background:#0a2040; padding:1.2rem 1.6rem; border-radius:16px 16px 0 0; position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div style="font-family:'Unbounded',sans-serif; font-size:13px; font-weight:800; color:#f5c300; text-transform:uppercase; letter-spacing:0.04em;">Розклад руху · Автобус №15</div>
+        <div style="font-size:12px; color:#8a9ab8; margin-top:2px;">Вул. Симона Петлюри — Рибгосп</div>
+      </div>
+      <button onclick="document.getElementById('bus15-modal').style.display='none'" style="background:rgba(255,255,255,0.1); border:none; cursor:pointer; color:#fff; font-size:18px; width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">✕</button>
+    </div>
+    <div style="padding:1.4rem 1.6rem;">
+      <table style="width:100%; border-collapse:collapse; font-size:13px;">
+        <thead>
+          <tr style="background:#0a2040;">
+            <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">Вул. Симона Петлюри</th>
+            <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">Рибгосп</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">6:30</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">7:00</td></tr>
+          <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">7:35</td><td style="padding:9px 16px; text-align:center; font-size:12px; border-bottom:1px solid #e0e6f0;">прибуття о 8:20,<br>відправлення о 8:30</td></tr>
+          <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">9:15</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">10:10</td></tr>
+          <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">10:40</td><td style="padding:9px 16px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td></tr>
+          <tr class="tr-info"><td colspan="2" style="padding:8px 16px; text-align:center; color:#c9a100; font-weight:700; border-bottom:1px solid #e0e6f0; font-size:12px;">⏸ Перерва 10:40 – 11:55</td></tr>
+          <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">12:00</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">12:40</td></tr>
+          <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">13:15</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">14:20</td></tr>
+          <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">14:50</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">15:25</td></tr>
+          <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">16:00</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">16:35</td></tr>
+          <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">17:15</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">17:50</td></tr>
+          <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">18:20</td><td style="padding:9px 16px; text-align:center; border-bottom:1px solid #e0e6f0;">19:00</td></tr>
+          <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">19:30</td><td style="padding:9px 16px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td></tr>
+          <tr style="background:#0a2040;"><td colspan="2" style="padding:9px 16px; text-align:center; color:#f5c300; font-weight:700; font-size:12px;">🏁 Заїзд у депо о 19:50</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+      <div class="route-card" onclick="document.getElementById('bus16-modal').style.display='flex'" style="cursor:pointer;">
+        <div class="route-num">16</div>
+        <div class="route-name">вул. Олега Куцина — вул. Будівельників</div>
+        <span class="tag tag-bus">🚌 Автобус</span>
+        <div style="margin-top:6px; font-size:11px; color:#185fa5; font-weight:600; display:flex; align-items:center; gap:4px;">📋 Розклад руху →</div>
+      </div>
+
+<!-- BUS 16 SCHEDULE MODAL -->
+<div id="bus16-modal" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(10,32,64,0.7); align-items:center; justify-content:center; padding:1rem;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#fff; border-radius:16px; max-width:860px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 12px 48px rgba(10,32,64,0.3);">
+    <div style="background:#0a2040; padding:1.2rem 1.6rem; border-radius:16px 16px 0 0; position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div style="font-family:'Unbounded',sans-serif; font-size:13px; font-weight:800; color:#f5c300; text-transform:uppercase; letter-spacing:0.04em;">Розклад руху · Автобус №16</div>
+        <div style="font-size:12px; color:#8a9ab8; margin-top:2px;">Вул. Олега Куцина — Вул. Будівельників</div>
+      </div>
+      <button onclick="document.getElementById('bus16-modal').style.display='none'" style="background:rgba(255,255,255,0.1); border:none; cursor:pointer; color:#fff; font-size:18px; width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">✕</button>
+    </div>
+    <div style="padding:1.4rem 1.6rem; overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; font-size:12px; min-width:750px;">
+        <thead>
+          <tr style="background:#0a2040;">
+            <th style="padding:8px 5px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Вул. Олега Куцина</th>
+            <th style="padding:8px 5px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Невський ринок</th>
+            <th style="padding:8px 5px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Будинок торгівлі</th>
+            <th style="padding:8px 5px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Воронцовський ринок</th>
+            <th style="padding:8px 5px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Маркет «АТБ»</th>
+            <th style="padding:8px 5px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Вул. Будівельників</th>
+            <th style="padding:8px 5px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600; border-left:2px solid #f5c300;">Маркет «АТБ»</th>
+            <th style="padding:8px 5px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Воронцовський ринок</th>
+            <th style="padding:8px 5px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Будинок торгівлі</th>
+            <th style="padding:8px 5px; color:#f5c300; font-size:10px; text-align:center; white-space:nowrap; font-family:'Unbounded',sans-serif; font-weight:600;">Невський ринок</th>
+          </tr>
+        </thead>
+        <tbody id="bus16tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const rows = [
+    ["7:20","7:30","7:38","7:44","7:47","7:55","7:58","8:04","8:10","8:18"],
+    ["8:30","8:40","8:48","8:54","8:57","10:15","10:18","10:24","10:30","10:38"],
+    ["11:00","11:10","11:18","11:14","11:17","11:20","11:21","11:31","11:37","11:43"],
+    ["11:50","12:00","12:08","12:14","12:17","12:20","12:23","12:29","12:35","12:43"],
+    ["12:50","13:00","13:08","13:14","13:17","13:20","13:23","13:29","13:35","13:43"],
+    ["13:50","14:00","14:08","14:14","14:17","15:15","15:18","15:24","15:30","15:38"],
+    ["15:50","16:00","16:08","16:14","16:17","16:25","16:26","16:34","16:40","16:48"],
+    ["17:00","17:10","17:18","17:24","17:24","17:30","17:31","17:37","17:43","17:51"],
+    ["18:10","18:20","18:28","18:34","18:37","18:40","","","",""],
+  ];
+  const tbody = document.getElementById('bus16tbody');
+  if (!tbody) return;
+  rows.forEach((row, ri) => {
+    const tr = document.createElement('tr');
+    tr.className = ri % 2 === 0 ? 'tr-even' : 'tr-odd';
+    row.forEach((cell, ci) => {
+      const td = document.createElement('td');
+      td.textContent = cell || '—';
+      td.style.cssText = 'padding:8px 5px; text-align:center; border-bottom:1px solid #e0e6f0;' +
+        (!cell ? 'color:#ccc;' : 'color:#0a2040; font-weight:600;') +
+        (ci === 6 ? 'border-left:2px solid #e0e6f0;' : '');
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+})();
+</script>
+    </div>
+  </div>
+</section>
+
+<!-- PRIVATE CARRIERS -->
+<section id="private" style="background: var(--gray-100);">
+  <div class="section-label">Приватні перевізники</div>
+  <h2 class="section-title">Автобуси приватних перевізників</h2>
+  <p class="section-sub">Маршрути комерційних автобусів, що курсують у Конотопі.</p>
+
+  <div class="routes-grid">
+    <div class="route-card" onclick="document.getElementById('priv6-modal').style.display='flex'" style="cursor:pointer;">
+      <div class="route-num" style="background:#5a3e8a;">6</div>
+      <div class="route-name">вул. Івана Франка — вул. Металістів</div>
+      <span class="tag tag-private">🚐 Приватний</span>
+      <div style="margin-top:6px; font-size:11px; color:#5a3e8a; font-weight:600; display:flex; align-items:center; gap:4px;">📋 Розклад руху →</div>
+    </div>
+
+<!-- PRIV 6 MODAL -->
+<div id="priv6-modal" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(10,32,64,0.7); align-items:center; justify-content:center; padding:1rem;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#fff; border-radius:16px; max-width:600px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 12px 48px rgba(10,32,64,0.3);">
+    <div style="background:#5a3e8a; padding:1.2rem 1.6rem; border-radius:16px 16px 0 0; position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div style="font-family:'Unbounded',sans-serif; font-size:13px; font-weight:800; color:#f5c300; text-transform:uppercase; letter-spacing:0.04em;">Розклад руху · Маршрут №6</div>
+        <div style="font-size:12px; color:rgba(255,255,255,0.7); margin-top:2px;">вул. Івана Франка — вул. Металістів</div>
+      </div>
+      <button onclick="document.getElementById('priv6-modal').style.display='none'" style="background:rgba(255,255,255,0.15); border:none; cursor:pointer; color:#fff; font-size:18px; width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">✕</button>
+    </div>
+
+    <!-- Tabs -->
+    <div style="display:flex; border-bottom:2px solid var(--gray-200); background:var(--gray-100); padding:0 1.6rem; gap:0.5rem;">
+      <button onclick="showPriv6(1)" id="p6tab1" style="padding:10px 16px; border:none; background:none; cursor:pointer; font-family:'Unbounded',sans-serif; font-size:11px; font-weight:700; color:#5a3e8a; border-bottom:3px solid #5a3e8a; margin-bottom:-2px; letter-spacing:0.03em;">1 Випуск</button>
+      <button onclick="showPriv6(2)" id="p6tab2" style="padding:10px 16px; border:none; background:none; cursor:pointer; font-family:'Unbounded',sans-serif; font-size:11px; font-weight:700; color:#8a9ab8; border-bottom:3px solid transparent; margin-bottom:-2px; letter-spacing:0.03em;">2 Випуск</button>
+    </div>
+
+    <div style="padding:1.4rem 1.6rem;">
+      <div id="p6v1">
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+          <thead>
+            <tr style="background:#5a3e8a;">
+              <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">КВРЗ</th>
+              <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">Житломасив</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; color:#8a9ab8; font-style:italic; border-bottom:1px solid #e0e6f0;">ц</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">7:00</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">7:30</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">8:00</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">8:40</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">9:20</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">10:00</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">10:35</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">11:20</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">12:00</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">12:40</td><td style="padding:9px 16px; text-align:center; color:#c9a100; font-weight:700; border-bottom:1px solid #e0e6f0;">ПЕРЕРВА</td></tr>
+            <tr class="tr-info"><td style="padding:9px 16px; text-align:center; color:#c9a100; font-weight:700; border-bottom:1px solid #e0e6f0;">ПЕРЕРВА</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">14:00</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">14:40</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">15:20</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">16:00</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">16:35</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">17:20</td><td style="padding:9px 16px; text-align:center; color:#8a9ab8; font-style:italic; border-bottom:1px solid #e0e6f0;">ц</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; color:#8a9ab8; font-style:italic; border-bottom:1px solid #e0e6f0;">ц</td><td style="padding:9px 16px; text-align:center; color:#8a9ab8; font-style:italic; border-bottom:1px solid #e0e6f0;">ц</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="p6v2" style="display:none;">
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+          <thead>
+            <tr style="background:#5a3e8a;">
+              <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">КВРЗ</th>
+              <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">Житломасив</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">6:50</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">7:20</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">8:00</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">8:35</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">9:20</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">10:00</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">10:40</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">11:20</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">12:00</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">12:35</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">13:10</td><td style="padding:9px 16px; text-align:center; color:#c9a100; font-weight:700; border-bottom:1px solid #e0e6f0;">ПЕРЕРВА</td></tr>
+            <tr class="tr-info"><td style="padding:9px 16px; text-align:center; color:#c9a100; font-weight:700; border-bottom:1px solid #e0e6f0;">ПЕРЕРВА</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">14:35</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">15:10</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">16:00</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">16:40</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">17:20</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">17:50</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">18:20</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">18:50</td><td style="padding:9px 16px; text-align:center; color:#8a9ab8; font-style:italic; border-bottom:1px solid #e0e6f0;">ц</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showPriv6(n) {
+  [1,2].forEach(i => {
+    document.getElementById('p6v'+i).style.display = i===n ? 'block' : 'none';
+    const tab = document.getElementById('p6tab'+i);
+    tab.style.color = i===n ? '#5a3e8a' : '#8a9ab8';
+    tab.style.borderBottomColor = i===n ? '#5a3e8a' : 'transparent';
+  });
+}
+</script>
+    <div class="route-card" onclick="document.getElementById('priv7-modal').style.display='flex'" style="cursor:pointer;">
+      <div class="route-num" style="background:#5a3e8a;">7</div>
+      <div class="route-name">с. Привокзальне — вул. Будівельників</div>
+      <span class="tag tag-private">🚐 Приватний</span>
+      <div style="margin-top:6px; font-size:11px; color:#5a3e8a; font-weight:600; display:flex; align-items:center; gap:4px;">📋 Розклад руху →</div>
+    </div>
+
+<!-- PRIV 7 MODAL -->
+<div id="priv7-modal" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(10,32,64,0.7); align-items:center; justify-content:center; padding:1rem;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#fff; border-radius:16px; max-width:480px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 12px 48px rgba(10,32,64,0.3);">
+    <div style="background:#5a3e8a; padding:1.2rem 1.6rem; border-radius:16px 16px 0 0; position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div style="font-family:'Unbounded',sans-serif; font-size:13px; font-weight:800; color:#f5c300; text-transform:uppercase; letter-spacing:0.04em;">Розклад руху · Маршрут №7</div>
+        <div style="font-size:12px; color:rgba(255,255,255,0.7); margin-top:2px;">с. Привокзальне — вул. Будівельників</div>
+      </div>
+      <button onclick="document.getElementById('priv7-modal').style.display='none'" style="background:rgba(255,255,255,0.15); border:none; cursor:pointer; color:#fff; font-size:18px; width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">✕</button>
+    </div>
+    <div style="padding:1.4rem 1.6rem;">
+      <div style="background:#fff8e1; border-left:3px solid #f5c300; border-radius:6px; padding:8px 12px; margin-bottom:1rem; font-size:12px; color:#7a5c00;">
+        ⚠️ <strong>Примітка:</strong> Щоденно, окрім неділі. В суботу рейси виконуються до 14:45
+      </div>
+      <table style="width:100%; border-collapse:collapse; font-size:13px;">
+        <thead>
+          <tr style="background:#5a3e8a;">
+            <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">Привокзальне</th>
+            <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">Вул. Будівельників</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="tr-even"><td style="padding:9px 16px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">6:25</td></tr>
+          <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">7:20</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">7:45</td></tr>
+          <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">8:15</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">8:45</td></tr>
+          <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">9:15</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">9:45</td></tr>
+          <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">10:15</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">10:45</td></tr>
+          <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">11:15</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">12:15</td></tr>
+          <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">12:45</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">13:15</td></tr>
+          <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">13:45</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">14:15</td></tr>
+          <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">14:45</td><td style="padding:9px 16px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td></tr>
+          <tr class="tr-info"><td style="padding:9px 16px; text-align:center; color:#c9a100; font-weight:700; border-bottom:1px solid #e0e6f0;" colspan="2">⏸ Обід з 15:40 до 16:30</td></tr>
+          <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">16:25</td></tr>
+          <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">16:55</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">17:25</td></tr>
+          <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">18:00</td><td style="padding:9px 16px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+    <div class="route-card" onclick="document.getElementById('priv10-modal').style.display='flex'" style="cursor:pointer;">
+      <div class="route-num" style="background:#5a3e8a;">10</div>
+      <div class="route-name">с. Підлипне — Загребелля</div>
+      <span class="tag tag-private">🚐 Приватний</span>
+      <div style="margin-top:6px; font-size:11px; color:#5a3e8a; font-weight:600; display:flex; align-items:center; gap:4px;">📋 Розклад руху →</div>
+    </div>
+
+<!-- PRIV 10 MODAL -->
+<div id="priv10-modal" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(10,32,64,0.7); align-items:center; justify-content:center; padding:1rem;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#fff; border-radius:16px; max-width:520px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 12px 48px rgba(10,32,64,0.3);">
+    <div style="background:#5a3e8a; padding:1.2rem 1.6rem; border-radius:16px 16px 0 0; position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div style="font-family:'Unbounded',sans-serif; font-size:13px; font-weight:800; color:#f5c300; text-transform:uppercase; letter-spacing:0.04em;">Розклад руху · Маршрут №10</div>
+        <div style="font-size:12px; color:rgba(255,255,255,0.7); margin-top:2px;">с. Підлипне — Загребелля</div>
+      </div>
+      <button onclick="document.getElementById('priv10-modal').style.display='none'" style="background:rgba(255,255,255,0.15); border:none; cursor:pointer; color:#fff; font-size:18px; width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">✕</button>
+    </div>
+    <div style="padding:1.4rem 1.6rem;">
+      <table style="width:100%; border-collapse:collapse; font-size:13px;">
+        <thead>
+          <tr style="background:#5a3e8a;">
+            <th style="padding:10px 12px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">Підлипне</th>
+            <th style="padding:10px 12px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">Загребелля</th>
+            <th style="padding:10px 12px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">Воронцово</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="tr-even"><td style="padding:9px 12px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">6:00</td><td style="padding:9px 12px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:9px 12px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">6:40</td></tr>
+          <tr class="tr-odd"><td style="padding:9px 12px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">7:15</td><td style="padding:9px 12px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">8:05</td><td style="padding:9px 12px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td></tr>
+          <tr class="tr-even"><td style="padding:9px 12px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">8:50</td><td style="padding:9px 12px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:9px 12px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">9:35</td></tr>
+          <tr class="tr-odd"><td style="padding:9px 12px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">10:15</td><td style="padding:9px 12px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">10:55</td><td style="padding:9px 12px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td></tr>
+          <tr class="tr-even"><td style="padding:9px 12px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">11:45</td><td style="padding:9px 12px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:9px 12px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">12:35</td></tr>
+          <tr class="tr-odd"><td style="padding:9px 12px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">13:20</td><td style="padding:9px 12px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">14:05</td><td style="padding:9px 12px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td></tr>
+          <tr class="tr-info"><td style="padding:9px 12px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">14:45</td><td style="padding:9px 12px; text-align:center; color:#c9a100; font-weight:700; border-bottom:1px solid #e0e6f0;" colspan="2">⏸ Перерва</td></tr>
+          <tr class="tr-even"><td style="padding:9px 12px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">15:30</td><td style="padding:9px 12px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">16:10</td><td style="padding:9px 12px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td></tr>
+          <tr class="tr-odd"><td style="padding:9px 12px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">16:50</td><td style="padding:9px 12px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">17:30</td><td style="padding:9px 12px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+    <div class="route-card" onclick="document.getElementById('priv11-modal').style.display='flex'" style="cursor:pointer;">
+      <div class="route-num" style="background:#5a3e8a;">11</div>
+      <div class="route-name">с. Підлипне — вул. Будівельників</div>
+      <span class="tag tag-private">🚐 Приватний</span>
+      <div style="margin-top:6px; font-size:11px; color:#5a3e8a; font-weight:600; display:flex; align-items:center; gap:4px;">📋 Розклад руху →</div>
+    </div>
+
+<!-- PRIV 11 MODAL -->
+<div id="priv11-modal" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(10,32,64,0.7); align-items:center; justify-content:center; padding:1rem;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#fff; border-radius:16px; max-width:460px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 12px 48px rgba(10,32,64,0.3);">
+    <div style="background:#5a3e8a; padding:1.2rem 1.6rem; border-radius:16px 16px 0 0; position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div style="font-family:'Unbounded',sans-serif; font-size:13px; font-weight:800; color:#f5c300; text-transform:uppercase; letter-spacing:0.04em;">Розклад руху · Маршрут №11</div>
+        <div style="font-size:12px; color:rgba(255,255,255,0.7); margin-top:2px;">с. Підлипне — вул. Будівельників</div>
+      </div>
+      <button onclick="document.getElementById('priv11-modal').style.display='none'" style="background:rgba(255,255,255,0.15); border:none; cursor:pointer; color:#fff; font-size:18px; width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">✕</button>
+    </div>
+    <div style="padding:1.4rem 1.6rem;">
+      <div style="background:#fff8e1; border-left:3px solid #f5c300; border-radius:6px; padding:8px 12px; margin-bottom:1rem; font-size:12px; color:#7a5c00;">
+        ⚠️ <strong>Примітка:</strong> Щоденно, окрім неділі.
+      </div>
+      <table style="width:100%; border-collapse:collapse; font-size:13px;">
+        <thead>
+          <tr style="background:#5a3e8a;">
+            <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">Житломасив</th>
+            <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">Підлипне</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">6:25</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">6:55</td></tr>
+          <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">7:35</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">8:10</td></tr>
+          <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">8:45</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">9:20</td></tr>
+          <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">9:55</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">10:30</td></tr>
+          <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">11:05</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">11:40</td></tr>
+          <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">12:15</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">12:50</td></tr>
+          <tr class="tr-info"><td style="padding:9px 16px; text-align:center; color:#c9a100; font-weight:700; border-bottom:1px solid #e0e6f0;" colspan="2">⏸ Обід</td></tr>
+          <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">15:15</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">15:50</td></tr>
+          <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">16:25</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">17:00</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+    <div class="route-card" onclick="document.getElementById('priv12-modal').style.display='flex'" style="cursor:pointer;">
+      <div class="route-num" style="background:#5a3e8a;">12</div>
+      <div class="route-name">Ліцей №3 — вул. Весняна</div>
+      <span class="tag tag-private">🚐 Приватний</span>
+      <div style="margin-top:6px; font-size:11px; color:#5a3e8a; font-weight:600; display:flex; align-items:center; gap:4px;">📋 Розклад руху →</div>
+    </div>
+
+<!-- PRIV 12 MODAL -->
+<div id="priv12-modal" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(10,32,64,0.7); align-items:center; justify-content:center; padding:1rem;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#fff; border-radius:16px; max-width:600px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 12px 48px rgba(10,32,64,0.3);">
+    <div style="background:#5a3e8a; padding:1.2rem 1.6rem; border-radius:16px 16px 0 0; position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div style="font-family:'Unbounded',sans-serif; font-size:13px; font-weight:800; color:#f5c300; text-transform:uppercase; letter-spacing:0.04em;">Розклад руху · Маршрут №12</div>
+        <div style="font-size:12px; color:rgba(255,255,255,0.7); margin-top:2px;">Ліцей №3 — вул. Весняна</div>
+      </div>
+      <button onclick="document.getElementById('priv12-modal').style.display='none'" style="background:rgba(255,255,255,0.15); border:none; cursor:pointer; color:#fff; font-size:18px; width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">✕</button>
+    </div>
+
+    <div style="display:flex; border-bottom:2px solid var(--gray-200); background:var(--gray-100); padding:0 1.6rem; gap:0.5rem;">
+      <button onclick="showPriv12(1)" id="p12tab1" style="padding:10px 16px; border:none; background:none; cursor:pointer; font-family:'Unbounded',sans-serif; font-size:11px; font-weight:700; color:#5a3e8a; border-bottom:3px solid #5a3e8a; margin-bottom:-2px; letter-spacing:0.03em;">1 Випуск</button>
+      <button onclick="showPriv12(2)" id="p12tab2" style="padding:10px 16px; border:none; background:none; cursor:pointer; font-family:'Unbounded',sans-serif; font-size:11px; font-weight:700; color:#8a9ab8; border-bottom:3px solid transparent; margin-bottom:-2px; letter-spacing:0.03em;">2 Випуск</button>
+    </div>
+
+    <div style="padding:1.4rem 1.6rem;">
+      <div style="background:#fff8e1; border-left:3px solid #f5c300; border-radius:6px; padding:8px 12px; margin-bottom:1rem; font-size:12px; color:#7a5c00;">
+        ⚠️ <strong>Примітка:</strong> Щоденно. У неділю тільки 1-й випуск.
+      </div>
+
+      <div id="p12v1">
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+          <thead><tr style="background:#5a3e8a;">
+            <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">Ліцей №3</th>
+            <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">Вул. Весняна</th>
+          </tr></thead>
+          <tbody>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; color:#8a9ab8; font-style:italic; border-bottom:1px solid #e0e6f0;">ц</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">7:20</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">7:55</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">8:35</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">9:10</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">9:50</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">10:25</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">11:05</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">11:40</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">12:20</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">12:55</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">13:35</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">14:10</td><td style="padding:9px 16px; text-align:center; color:#c9a100; font-weight:700; border-bottom:1px solid #e0e6f0;">Обід</td></tr>
+            <tr class="tr-info"><td style="padding:9px 16px; text-align:center; color:#c9a100; font-weight:700; border-bottom:1px solid #e0e6f0;">Обід</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">15:25</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">16:05</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">16:40</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">17:20</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">17:55</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">18:35</td><td style="padding:9px 16px; text-align:center; color:#8a9ab8; font-style:italic; border-bottom:1px solid #e0e6f0;">ц</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="p12v2" style="display:none;">
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+          <thead><tr style="background:#5a3e8a;">
+            <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">Ліцей №3</th>
+            <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">Вул. Весняна</th>
+          </tr></thead>
+          <tbody>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">6:50</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">7:25</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">8:05</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">8:40</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">9:20</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">9:55</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">10:35</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">11:10</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">11:50</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">12:25</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">13:05</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">13:40</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">14:20</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">14:55</td></tr>
+            <tr class="tr-info"><td style="padding:9px 16px; text-align:center; color:#c9a100; font-weight:700; border-bottom:1px solid #e0e6f0;">Обід</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">16:10</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">16:50</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">17:25</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">18:05</td><td style="padding:9px 16px; text-align:center; color:#8a9ab8; font-style:italic; border-bottom:1px solid #e0e6f0;">ц</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; color:#8a9ab8; font-style:italic; border-bottom:1px solid #e0e6f0;">ц</td><td style="padding:9px 16px; text-align:center; color:#8a9ab8; font-style:italic; border-bottom:1px solid #e0e6f0;">ц</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showPriv12(n) {
+  [1,2].forEach(i => {
+    document.getElementById('p12v'+i).style.display = i===n ? 'block' : 'none';
+    const tab = document.getElementById('p12tab'+i);
+    tab.style.color = i===n ? '#5a3e8a' : '#8a9ab8';
+    tab.style.borderBottomColor = i===n ? '#5a3e8a' : 'transparent';
+  });
+}
+</script>
+    <div class="route-card" onclick="document.getElementById('priv17-modal').style.display='flex'" style="cursor:pointer;">
+      <div class="route-num" style="background:#5a3e8a;">17</div>
+      <div class="route-name">селище КВРЗ — вул. Будівельників</div>
+      <span class="tag tag-private">🚐 Приватний</span>
+      <div style="margin-top:6px; font-size:11px; color:#5a3e8a; font-weight:600; display:flex; align-items:center; gap:4px;">📋 Розклад руху →</div>
+    </div>
+
+<!-- PRIV 17 MODAL -->
+<div id="priv17-modal" style="display:none; position:fixed; inset:0; z-index:999; background:rgba(10,32,64,0.7); align-items:center; justify-content:center; padding:1rem;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:#fff; border-radius:16px; max-width:580px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 12px 48px rgba(10,32,64,0.3);">
+    <div style="background:#5a3e8a; padding:1.2rem 1.6rem; border-radius:16px 16px 0 0; position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div style="font-family:'Unbounded',sans-serif; font-size:13px; font-weight:800; color:#f5c300; text-transform:uppercase; letter-spacing:0.04em;">Розклад руху · Маршрут №17</div>
+        <div style="font-size:12px; color:rgba(255,255,255,0.7); margin-top:2px;">Сел. КВРЗ — Вул. Будівельників</div>
+      </div>
+      <button onclick="document.getElementById('priv17-modal').style.display='none'" style="background:rgba(255,255,255,0.15); border:none; cursor:pointer; color:#fff; font-size:18px; width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center;">✕</button>
+    </div>
+
+    <div style="display:flex; border-bottom:2px solid var(--gray-200); background:var(--gray-100); padding:0 1.6rem; gap:0.5rem;">
+      <button onclick="showPriv17(1)" id="p17tab1" style="padding:10px 16px; border:none; background:none; cursor:pointer; font-family:'Unbounded',sans-serif; font-size:11px; font-weight:700; color:#5a3e8a; border-bottom:3px solid #5a3e8a; margin-bottom:-2px; letter-spacing:0.03em;">Випуск №1</button>
+      <button onclick="showPriv17(2)" id="p17tab2" style="padding:10px 16px; border:none; background:none; cursor:pointer; font-family:'Unbounded',sans-serif; font-size:11px; font-weight:700; color:#8a9ab8; border-bottom:3px solid transparent; margin-bottom:-2px; letter-spacing:0.03em;">Випуск №2</button>
+    </div>
+
+    <div style="padding:1.4rem 1.6rem;">
+      <div id="p17v1">
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+          <thead><tr style="background:#5a3e8a;">
+            <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">Сел. КВРЗ</th>
+            <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">Вул. Будівельників</th>
+          </tr></thead>
+          <tbody>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">7:08</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">7:38</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">8:08</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">8:38</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">9:08</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">9:38</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">10:08</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">10:38</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">11:08</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">11:38</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">12:08</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">12:38</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">13:08</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">14:38</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">14:08</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">15:38</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">15:08</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">15:38</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">16:08</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">16:38</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">17:08</td><td style="padding:9px 16px; text-align:center; color:#5a3e8a; font-weight:700; border-bottom:1px solid #e0e6f0;">17:38 <em style="font-size:11px;">(кінцева)</em></td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:9px 16px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="p17v2" style="display:none;">
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+          <thead><tr style="background:#5a3e8a;">
+            <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">Сел. КВРЗ</th>
+            <th style="padding:10px 16px; color:#f5c300; font-size:11px; text-align:center; font-family:'Unbounded',sans-serif; font-weight:600;">Вул. Будівельників</th>
+          </tr></thead>
+          <tbody>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; color:#ccc; border-bottom:1px solid #e0e6f0;">—</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">7:08</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">7:38</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">8:08</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">8:38</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">9:08</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">9:38</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">10:08</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">10:38</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">11:08</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">11:38</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">12:08</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">12:38</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">13:08</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">14:38</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">14:08</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">15:38</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">15:08</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">15:38</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">16:08</td></tr>
+            <tr class="tr-even"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">16:38</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">17:08</td></tr>
+            <tr class="tr-odd"><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">17:38</td><td style="padding:9px 16px; text-align:center; font-weight:600; border-bottom:1px solid #e0e6f0;">18:08</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showPriv17(n) {
+  [1,2].forEach(i => {
+    document.getElementById('p17v'+i).style.display = i===n ? 'block' : 'none';
+    const tab = document.getElementById('p17tab'+i);
+    tab.style.color = i===n ? '#5a3e8a' : '#8a9ab8';
+    tab.style.borderBottomColor = i===n ? '#5a3e8a' : 'transparent';
+  });
+}
+</script>
+  </div>
+</section>
+<section id="info" style="background: var(--white);">
+  <div class="section-label">Корисна інформація</div>
+  <h2 class="section-title">Пасажирам</h2>
+  <p class="section-sub"></p>
+
+  <div class="info-cards">
+    <div class="fare-card" style="grid-column: 1 / -1; background: var(--white); border-radius: var(--radius); border-left: 4px solid var(--blue-light); box-shadow: 0 2px 12px rgba(10,32,64,0.08); display: grid; grid-template-columns: 1fr 1.2fr 1.2fr 1fr; overflow: hidden;">
+      <!-- Col 1: Title -->
+      <div style="display:flex; align-items:center; justify-content:center; padding: 1.6rem 1.2rem; border-right: 1px solid var(--gray-200); background: var(--gray-100);">
+        <div style="text-align:center;">
+          <div style="font-size: 2rem; margin-bottom: 0.5rem;">🎫</div>
+          <div style="font-weight: 700; font-size: 15px; color: var(--text); line-height: 1.3;">Вартість<br>проїзду</div>
+        </div>
+      </div>
+      <!-- Col 2: Bus -->
+      <div style="padding: 1.4rem 1.2rem; border-right: 1px solid var(--gray-200);">
+        <div style="font-weight: 700; font-size: 14px; color: var(--text); margin-bottom: 0.8rem; display:flex; align-items:center; gap:6px;">🚌 Автобус</div>
+        <div style="font-size: 13px; color: var(--gray-700); display:flex; flex-direction:column; gap:5px;">
+          <div style="display:flex; justify-content:space-between; gap:8px;"><span>Загальна картка «Конотопка»</span><strong style="color:var(--text); white-space:nowrap;">15 грн</strong></div>
+          <div style="display:flex; justify-content:space-between; gap:8px;"><span>Пільгова картка «Конотопка»</span><strong style="color:#0f6e56; white-space:nowrap;">безкоштовно</strong></div>
+          <div style="display:flex; justify-content:space-between; gap:8px;"><span>Банківська картка</span><strong style="color:var(--text); white-space:nowrap;">18 грн</strong></div>
+          <div style="display:flex; justify-content:space-between; gap:8px;"><span>Готівка</span><strong style="color:var(--text); white-space:nowrap;">20 грн</strong></div>
+          <div style="border-top:1px solid var(--gray-200); margin: 4px 0;"></div>
+          <div style="display:flex; justify-content:space-between; gap:8px;"><span>Шкільна картка «Конотопка»</span><strong style="color:var(--text); white-space:nowrap;">5 грн</strong></div>
+          <div style="display:flex; justify-content:space-between; gap:8px;"><span>Готівка (школярі)</span><strong style="color:var(--text); white-space:nowrap;">10 грн</strong></div>
+        </div>
+      </div>
+      <!-- Col 3: Tram -->
+      <div style="padding: 1.4rem 1.2rem; border-right: 1px solid var(--gray-200);">
+        <div style="font-weight: 700; font-size: 14px; color: var(--text); margin-bottom: 0.8rem; display:flex; align-items:center; gap:6px;">🚋 Трамвай</div>
+        <div style="font-size: 13px; color: var(--gray-700); display:flex; flex-direction:column; gap:5px;">
+          <div style="display:flex; justify-content:space-between; gap:8px;"><span>Загальна картка «Конотопка»</span><strong style="color:var(--text); white-space:nowrap;">10 грн</strong></div>
+          <div style="display:flex; justify-content:space-between; gap:8px;"><span>Пільгова картка «Конотопка»</span><strong style="color:#0f6e56; white-space:nowrap;">безкоштовно</strong></div>
+          <div style="display:flex; justify-content:space-between; gap:8px;"><span>Банківська картка</span><strong style="color:var(--text); white-space:nowrap;">13 грн</strong></div>
+          <div style="display:flex; justify-content:space-between; gap:8px;"><span>Готівка</span><strong style="color:var(--text); white-space:nowrap;">15 грн</strong></div>
+          <div style="border-top:1px solid var(--gray-200); margin: 4px 0;"></div>
+          <div style="display:flex; justify-content:space-between; gap:8px;"><span>Шкільна картка «Конотопка»</span><strong style="color:var(--text); white-space:nowrap;">5 грн</strong></div>
+          <div style="display:flex; justify-content:space-between; gap:8px;"><span>Готівка (школярі)</span><strong style="color:var(--text); white-space:nowrap;">10 грн</strong></div>
+        </div>
+      </div>
+      <!-- Col 4: Marshrutka -->
+      <div style="padding: 1.4rem 1.2rem;">
+        <div style="font-weight: 700; font-size: 14px; color: var(--text); margin-bottom: 0.8rem; display:flex; align-items:center; gap:6px;">🚐 Маршрутка</div>
+        <div style="font-size: 13px; color: var(--gray-700); display:flex; flex-direction:column; gap:5px;">
+          <div style="display:flex; justify-content:space-between; gap:8px;"><span>Готівка</span><strong style="color:var(--text); white-space:nowrap;">20 грн</strong></div>
+          <div style="border-top:1px solid var(--gray-200); margin: 4px 0;"></div>
+          <div style="display:flex; justify-content:space-between; gap:8px;"><span>Готівка (школярі)</span><strong style="color:var(--text); white-space:nowrap;">10 грн</strong></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+@media (max-width: 720px) {
+  .fare-card { grid-template-columns: 1fr !important; }
+  .fare-card > div { border-right: none !important; border-bottom: 1px solid var(--gray-200); padding: 1rem !important; }
+  .fare-card > div:last-child { border-bottom: none; }
+  .fare-card > div:first-child > div { display:flex; align-items:center; gap:10px; }
+  .fare-card > div:first-child > div > div:first-child { margin-bottom:0 !important; font-size:1.6rem !important; }
+}
+</style>
+<!-- FOOTER -->
+<footer style="padding: 1.2rem 2.5rem;">
+  <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+    <div class="footer-brand-name" style="margin:0;">Транспорт Конотопа</div>
+    <div style="display:flex; align-items:center; gap:6px;">
+      <div class="ua-flag"><span class="ua-blue"></span><span class="ua-yellow"></span></div>
+      <span style="font-size:12px; color:var(--gray-400);">Конотоп, Сумська область, Україна</span>
+    </div>
+  </div>
+</footer>
+
+<!-- MOBILE BOTTOM NAV -->
+<nav id="mobile-nav" style="display:none; position:fixed; top:auto; bottom:0; left:0; right:0; z-index:200; background:var(--blue-dark); border-top:2px solid var(--yellow); padding:0; height:60px;">
+  <div style="display:flex; height:100%;">
+    <a href="#routes" style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; text-decoration:none; color:var(--gray-400); font-size:8px; font-family:'Unbounded',sans-serif; font-weight:600; letter-spacing:0.02em; text-transform:uppercase; text-align:center; line-height:1.2; padding:0 4px;">
+      <span style="font-size:18px;">🚋</span>Комунальний транспорт
+    </a>
+    <a href="#private" style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; text-decoration:none; color:var(--gray-400); font-size:8px; font-family:'Unbounded',sans-serif; font-weight:600; letter-spacing:0.02em; text-transform:uppercase; text-align:center; line-height:1.2; padding:0 4px;">
+      <span style="font-size:18px;">🚐</span>Приватний транспорт
+    </a>
+    <a href="#info" style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; text-decoration:none; color:var(--gray-400); font-size:8px; font-family:'Unbounded',sans-serif; font-weight:600; letter-spacing:0.02em; text-transform:uppercase; text-align:center; line-height:1.2; padding:0 4px;">
+      <span style="font-size:18px;">ℹ️</span>Інформація
+    </a>
+  </div>
+</nav>
+
+<style>
+@media (max-width: 720px) {
+  #mobile-nav { display:block !important; }
+  body { padding-bottom: 60px; }
+  section[id] { scroll-margin-top: 60px; }
+  footer { padding-bottom: 70px; }
+}
+</style>
+
+<script>
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  localStorage.setItem('theme', isDark ? 'light' : 'dark');
+  const icon = document.getElementById('theme-icon');
+  if (icon) icon.textContent = isDark ? '☀️' : '🌙';
+}
+(function() {
+  const saved = localStorage.getItem('theme');
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  const icon = document.getElementById('theme-icon');
+  if (icon) icon.textContent = saved === 'dark' ? '🌙' : '☀️';
+})();
+</script>
+</body>
+</html>
